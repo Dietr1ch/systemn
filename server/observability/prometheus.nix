@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
 # https://wiki.nixos.org/wiki/Prometheus
 # https://xeiaso.net/blog/prometheus-grafana-loki-nixos-2020-11-20/
@@ -24,7 +24,50 @@
         scrape_interval = lib.mkDefault "10s";
       };
     }; # ..services.prometheus
+
+    nginx = {
+      virtualHosts = {
+
+        # prometheus.$HOSTNAME.$DOMAIN
+        "prometheus.${config.networking.hostName}.${config.networking.domain}" = {
+          serverAliases =
+            [ ]
+            ++ lib.optionals (config.networking.domain != "local") [
+              # prometheus.$HOSTNAME.local
+              "prometheus.${config.networking.hostName}.local"
+            ];
+
+          locations = {
+            "/" = {
+              proxyPass = "http://localhost:${toString config.services.prometheus.port}";
+
+              # proxyWebsockets = true;
+              recommendedProxySettings = true;
+
+              # /etc/nginx/nginx.conf
+              extraConfig = ''
+                # SystemN (~/Projects/systemn/server/observability/prometheus.nix)
+                # -------
+                keepalive_timeout 300;
+                proxy_max_temp_file_size 0;
+                sendfile           on;
+                sendfile_max_chunk 10M;
+                tcp_nodelay       on;
+                tcp_nopush on;
+              '';
+            };
+          };
+        };
+
+      }; # ..services.nginx.virtualHosts
+    }; # ..services.nginx
   }; # ..services
 
   programs.rust-motd.settings.service_status."prometheus" = "prometheus";
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 prometheus.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }
