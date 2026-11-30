@@ -11,12 +11,7 @@
     nix-serve = {
       enable = true;
 
-      package = (
-        if pkgs.stdenv.hostPlatform.isx86_64 then
-          pkgs.nix-serve-ng # https://github.com/aristanetworks/nix-serve-ng
-        else
-          pkgs.nix-serve
-      );
+      package = pkgs.nix-serve-ng; # https://github.com/aristanetworks/nix-serve-ng
 
       # Listens on http://127.0.0.1:5000
       bindAddress = "127.0.0.1";
