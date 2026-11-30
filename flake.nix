@@ -161,8 +161,11 @@
           server-monero = import ./server/monero.nix;
           server-nix_serve = import ./server/nix-serve.nix;
           server-nix_ssh = import ./server/nix-ssh.nix;
+          server-observability-exporters-node = import ./server/observability/exporters/node.nix;
+          server-observability-prometheus = import ./server/observability/prometheus.nix;
+          # TODO: Migrate to server-prometheus -> server-observability-prometheus
+          server-prometheus = import ./server/observability/prometheus.nix;
           server-ollama = import ./server/ollama.nix;
-          server-prometheus = import ./server/prometheus.nix;
           server-syncthing = import ./server/syncthing.nix;
           server-tor = import ./server/tor.nix;
           server-tor_relay = import ./server/tor_relay.nix;
