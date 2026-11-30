@@ -119,6 +119,8 @@
     }; # ..services.nginx
   }; # ..services
 
+  programs.rust-motd.settings.service_status."forgejo" = "forgejo";
+
   networking = {
     extraHosts = ''
       127.0.0.1 forgejo.${config.networking.hostName}.${config.networking.domain}

@@ -67,6 +67,8 @@
     }; # ..services.nginx
   }; # ..services
 
+  programs.rust-motd.settings.service_status."grafana" = "grafana";
+
   networking = {
     extraHosts = ''
       127.0.0.1 grafana.${config.networking.hostName}.${config.networking.domain}

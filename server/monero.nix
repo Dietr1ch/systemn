@@ -32,4 +32,6 @@
     # - 53 UDP for DNS (optional)
     18080
   ];
+
+  programs.rust-motd.settings.service_status."monero" = "monero";
 }

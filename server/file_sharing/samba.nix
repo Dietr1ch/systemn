@@ -68,4 +68,6 @@
 
     }; # ..environment.etc
   }; # ..environment
+
+  programs.rust-motd.settings.service_status."samba" = "samba";
 }

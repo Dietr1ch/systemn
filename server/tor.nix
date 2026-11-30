@@ -8,4 +8,6 @@
       enable = true;
     };
   };
+
+  programs.rust-motd.settings.service_status."tor" = "tor";
 }

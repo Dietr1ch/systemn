@@ -25,4 +25,6 @@
       };
     };
   };
+
+  programs.rust-motd.settings.service_status."prometheus" = "prometheus";
 }

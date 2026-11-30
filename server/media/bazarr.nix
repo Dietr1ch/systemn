@@ -54,6 +54,8 @@
     }; # ..users.users
   }; # ..users
 
+  programs.rust-motd.settings.service_status."bazarr" = "bazarr";
+
   networking = {
     extraHosts = ''
       127.0.0.1 bazarr.${config.networking.hostName}.${config.networking.domain}

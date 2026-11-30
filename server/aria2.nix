@@ -18,4 +18,6 @@
       ariang
     ]; # ..environment.systemPackages
   }; # ..environment
+
+  programs.rust-motd.settings.service_status."aria2" = "aria2";
 }

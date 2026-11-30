@@ -61,6 +61,8 @@
     }; # ..users.groups
   }; # ..users
 
+  programs.rust-motd.settings.service_status."lidarr" = "lidarr";
+
   networking = {
     extraHosts = ''
       127.0.0.1 lidarr.${config.networking.hostName}.${config.networking.domain}

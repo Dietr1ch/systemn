@@ -49,6 +49,8 @@
 
   # NOTE: Prowlarr uses a dynamic user
 
+  programs.rust-motd.settings.service_status."prowlarr" = "prowlarr";
+
   networking = {
     extraHosts = ''
       127.0.0.1 prowlarr.${config.networking.hostName}.${config.networking.domain}

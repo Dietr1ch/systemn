@@ -72,6 +72,8 @@
     }; # ..security.acme
   }; # ..security
 
+  programs.rust-motd.settings.service_status."nginx" = "nginx";
+
   networking = {
     firewall = {
       allowedTCPPorts = [

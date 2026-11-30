@@ -40,4 +40,6 @@
       };
     };
   };
+
+  programs.rust-motd.settings.service_status."kubo" = "kubo";
 }

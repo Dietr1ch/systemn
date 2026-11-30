@@ -97,4 +97,6 @@ in
       };
     };
   }; # ..programs
+
+  programs.rust-motd.settings.service_status."ollama" = "ollama";
 }

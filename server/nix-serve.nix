@@ -68,6 +68,8 @@
     }; # ..services.nginx
   }; # ..services
 
+  programs.rust-motd.settings.service_status."nix-serve" = "nix-serve";
+
   networking = {
     extraHosts = ''
       127.0.0.1 nix.${config.networking.hostName}.${config.networking.domain}

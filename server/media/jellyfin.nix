@@ -76,6 +76,8 @@
     ]; # ..environment.systemPackages
   }; # ..environment
 
+  programs.rust-motd.settings.service_status."jellyfin" = "jellyfin";
+
   networking = {
     extraHosts = ''
       127.0.0.1 jellyfin.${config.networking.hostName}.${config.networking.domain}

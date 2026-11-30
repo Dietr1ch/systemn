@@ -78,6 +78,8 @@
     }; # ..systemd.services
   }; # ..systemd
 
+  programs.rust-motd.settings.service_status."transmission" = "transmission";
+
   networking = {
     extraHosts = ''
       127.0.0.1 transmission.${config.networking.hostName}.${config.networking.domain}

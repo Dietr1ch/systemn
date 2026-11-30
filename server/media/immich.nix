@@ -163,6 +163,8 @@
     }; # ..users.groups
   }; # ..users
 
+  programs.rust-motd.settings.service_status."immich" = "immich";
+
   networking = {
     extraHosts = ''
       127.0.0.1 immich.${config.networking.hostName}.${config.networking.domain}

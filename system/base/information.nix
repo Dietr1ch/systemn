@@ -23,6 +23,7 @@
         "uptime"
         "memory"
         "filesystems"
+        "service_status"
         "last_login"
       ];
       settings = {
@@ -48,6 +49,10 @@
           nix = "/nix/store";
           home = "/home";
           tmp = "/tmp";
+        };
+
+        service_status = {
+          "sshd" = "sshd";
         };
 
         last_login = { };
