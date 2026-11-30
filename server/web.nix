@@ -43,7 +43,7 @@
 
             "/" = {
               # /srv/web/$HOSTNAME
-              root = "/srv/web/${config.networking.hostName}/";
+              root = "/srv/web/${config.networking.hostName}";
             };
           };
         };
