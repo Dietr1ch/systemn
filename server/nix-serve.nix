@@ -17,7 +17,6 @@
       bindAddress = "127.0.0.1";
       port = 5000;
 
-      openFirewall = true;
       extraParams = lib.concatStringsSep " " [
         "--priority 35" # Slightly higher priority than https://cache.nixos.org/nix-cache-info
       ];

@@ -10,7 +10,6 @@
 #     # http://my_machine.local:2283/
 #     host = "0.0.0.0";
 #     port = 2283;
-#     openFirewall = true;
 #
 #     # Data
 #     mediaLocation = "/var/lib/immich";  # Must be owned by immich:immich
