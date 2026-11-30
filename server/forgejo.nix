@@ -86,20 +86,22 @@
 
           # enableACME = true;
           # forceSSL = true;
-          locations."/" = {
-            proxyPass =
-              let
-                forgejo_port = config.services.forgejo.settings.server.HTTP_PORT;
-              in
-              "http://localhost:${toString forgejo_port}";
-            proxyWebsockets = true;
-            recommendedProxySettings = true;
-            extraConfig = ''
-              client_max_body_size 500M;
-              proxy_read_timeout   600s;
-              proxy_send_timeout   600s;
-              send_timeout         600s;
-            '';
+          locations = {
+            "/" = {
+              proxyPass =
+                let
+                  forgejo_port = config.services.forgejo.settings.server.HTTP_PORT;
+                in
+                "http://localhost:${toString forgejo_port}";
+              proxyWebsockets = true;
+              recommendedProxySettings = true;
+              extraConfig = ''
+                client_max_body_size 500M;
+                proxy_read_timeout   600s;
+                proxy_send_timeout   600s;
+                send_timeout         600s;
+              '';
+            };
           };
         };
       }; # ..services.nginx.virtualHosts
