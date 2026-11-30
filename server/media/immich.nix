@@ -7,7 +7,7 @@
 # services = {
 #   # https://search.nixos.org/options?channel=unstable&query=services.immich
 #   immich = {
-#     # http://my_machine.local:2283/
+#     # http://localhost:2283/
 #     host = "0.0.0.0";
 #     port = 2283;
 #
