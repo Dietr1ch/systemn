@@ -95,7 +95,18 @@
                 "http://localhost:${toString forgejo_port}";
               proxyWebsockets = true;
               recommendedProxySettings = true;
+
+              # /etc/nginx/nginx.conf
               extraConfig = ''
+                # SystemN (~/Projects/systemn/server/forgejo.nix)
+                # -------
+                keepalive_timeout 300;
+                proxy_max_temp_file_size 0;
+                sendfile           on;
+                sendfile_max_chunk 1G;
+                tcp_nodelay       on;
+                tcp_nopush on;
+
                 client_max_body_size 500M;
                 proxy_read_timeout   600s;
                 proxy_send_timeout   600s;
