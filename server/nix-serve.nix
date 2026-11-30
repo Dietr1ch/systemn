@@ -62,7 +62,7 @@
                 keepalive_timeout 300;
                 proxy_max_temp_file_size 0;
                 sendfile           on;
-                sendfile_max_chunk 10G;
+                sendfile_max_chunk 10000M;
                 tcp_nodelay       on;
                 tcp_nopush on;
               '';
