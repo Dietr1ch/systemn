@@ -50,7 +50,7 @@
 
           locations = {
             "/" = {
-              proxyPass = "http://127.0.0.1:${toString config.services.nix-serve.port}/";
+              proxyPass = "http://127.0.0.1:${toString config.services.nix-serve.port}";
 
               # proxyWebsockets = true;
               recommendedProxySettings = true;
@@ -72,4 +72,10 @@
       };
     }; # ..services.nginx
   }; # ..services
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 nix.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

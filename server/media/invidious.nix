@@ -69,4 +69,10 @@
       "invidious" = { };
     }; # ..users.groups
   }; # ..users
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 invidious.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

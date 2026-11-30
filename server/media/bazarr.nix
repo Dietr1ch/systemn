@@ -53,4 +53,10 @@
       }; # ..users.users."bazarr"
     }; # ..users.users
   }; # ..users
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 bazarr.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

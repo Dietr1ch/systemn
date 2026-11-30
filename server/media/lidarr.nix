@@ -60,4 +60,10 @@
       "lidarr" = { };
     }; # ..users.groups
   }; # ..users
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 lidarr.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

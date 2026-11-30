@@ -60,4 +60,10 @@
       "radarr" = { };
     }; # ..users.groups
   }; # ..users
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 radarr.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

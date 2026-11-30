@@ -60,4 +60,10 @@
       "sonarr" = { };
     }; # ..users.groups
   }; # ..users
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 sonarr.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

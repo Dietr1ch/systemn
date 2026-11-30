@@ -45,4 +45,10 @@
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
   }; # ..services
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 seerr.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

@@ -54,4 +54,10 @@
 
     };
   };
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 prometheus.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

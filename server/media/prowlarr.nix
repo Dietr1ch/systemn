@@ -48,4 +48,10 @@
   }; # ..services
 
   # NOTE: Prowlarr uses a dynamic user
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 prowlarr.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

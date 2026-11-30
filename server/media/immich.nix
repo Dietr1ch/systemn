@@ -163,6 +163,12 @@
     }; # ..users.groups
   }; # ..users
 
+  networking = {
+    extraHosts = ''
+      127.0.0.1 immich.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
+
   assertions = [
     {
       assertion = config.nix.settings.cores != 0;

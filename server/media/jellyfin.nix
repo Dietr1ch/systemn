@@ -75,4 +75,10 @@
       jellyfin-ffmpeg
     ]; # ..environment.systemPackages
   }; # ..environment
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 jellyfin.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }

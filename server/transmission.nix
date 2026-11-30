@@ -75,4 +75,10 @@
       }; # ..systemd.services."transmission"
     }; # ..systemd.services
   }; # ..systemd
+
+  networking = {
+    extraHosts = ''
+      127.0.0.1 transmission.${config.networking.hostName}.${config.networking.domain}
+    '';
+  }; # ..networking
 }
