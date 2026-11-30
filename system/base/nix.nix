@@ -79,6 +79,8 @@
       connect-timeout = lib.mkDefault 5;
       # https://nix.dev/manual/nix/2.35/command-ref/conf-file.html#conf-download-attempts
       download-attempts = lib.mkDefault 3;
+      # https://nix.dev/manual/nix/2.35/command-ref/conf-file.html#conf-download-buffer-size
+      download-buffer-size = lib.mkDefault (64 * 1024 * 1024); # 64 MiB
     }; # ..nix.settings
 
     gc = {
