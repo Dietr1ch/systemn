@@ -23,8 +23,8 @@
       globalConfig = {
         scrape_interval = lib.mkDefault "10s";
       };
-    };
-  };
+    }; # ..services.prometheus
+  }; # ..services
 
   programs.rust-motd.settings.service_status."prometheus" = "prometheus";
 }
