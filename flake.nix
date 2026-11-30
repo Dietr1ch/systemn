@@ -162,6 +162,7 @@
           server-nix_serve = import ./server/nix-serve.nix;
           server-nix_ssh = import ./server/nix-ssh.nix;
           server-observability-exporters-node = import ./server/observability/exporters/node.nix;
+          server-observability-exporters-ping = import ./server/observability/exporters/ping.nix;
           server-observability-prometheus = import ./server/observability/prometheus.nix;
           # TODO: Migrate to server-prometheus -> server-observability-prometheus
           server-prometheus = import ./server/observability/prometheus.nix;
