@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 
 {
   services = {
@@ -56,5 +56,18 @@
 
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
+
+    prometheus = {
+      exporters = {
+        ping = {
+          settings = {
+            dns = {
+              nameserver = lib.mkDefault "127.0.0.55";
+              refresh = lib.mkDefault "2m15s";
+            };
+          };
+        }; # ..services.prometheus.exporters.ping
+      }; # ..services.prometheus.exporters
+    }; # ..services.prometheus
   }; # ..services
 }

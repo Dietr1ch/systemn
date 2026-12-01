@@ -16,16 +16,22 @@
           # https://github.com/czerwonk/ping_exporter#config-file
           settings = {
             targets = [
+              # DNS
               "1.1.1.1"
               "8.8.8.8"
 
+              # US
               "google.com"
               "api.github.com"
+              # Japan
+              # "softbank.jp"
+              # Russia
+              # "yandex.ru"
             ];
 
             dns = {
               refresh = "2m15s";
-              nameserver = "127.0.0.1";
+              # nameserver = lib.mkDefault "127.0.0.55";
             };
 
             # Optional: Tune the ping behavior
