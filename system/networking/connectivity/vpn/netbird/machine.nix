@@ -14,6 +14,8 @@
         "home" = {
           port = 51000;
 
+          ui.enable = false;
+
           login = {
             enable = true;
             setupKeyFile = "/var/keys/netbird/home.key"; # NOTE: Must register within 1h
