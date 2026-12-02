@@ -14,7 +14,7 @@
 
       clients = {
         "home" = {
-          port = 51000;
+          port = 31300;
 
           ui.enable = true; # Enable UI for logging in
           openFirewall = true; # Required for direct connections

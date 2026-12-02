@@ -35,7 +35,7 @@
         "net.core.default_qdisc" = "cake";
 
         # https://wiki.archlinux.org/title/Sysctl#Increase_the_Ephemeral_port_range
-        "net.ipv4.ip_local_port_range" = "30000 65535";
+        "net.ipv4.ip_local_port_range" = "32000 65535";
       }; # ..boot.kernel.sysctl
     }; # ..boot.kernel
   }; # ..boot

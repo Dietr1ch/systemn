@@ -68,7 +68,7 @@
           # autoStart
           # config
 
-          # port
+          # port = 31500;
 
           # dir.runtime
           # dir.state
