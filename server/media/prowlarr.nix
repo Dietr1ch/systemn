@@ -52,8 +52,15 @@
   programs.rust-motd.settings.service_status."prowlarr" = "prowlarr";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 prowlarr.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # prowlarr.$HOSTNAME.$DOMAIN
+        "prowlarr.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # prowlarr.$HOSTNAME.local
+        "prowlarr.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

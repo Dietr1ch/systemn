@@ -165,9 +165,16 @@
   programs.rust-motd.settings.service_status."immich" = "immich";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 immich.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # immich.$HOSTNAME.$DOMAIN
+        "immich.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # immich.$HOSTNAME.local
+        "immich.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 
   assertions = [

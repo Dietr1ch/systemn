@@ -70,8 +70,15 @@
   programs.rust-motd.settings.service_status."grafana" = "grafana";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 grafana.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # grafana.$HOSTNAME.$DOMAIN
+        "grafana.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # grafana.$HOSTNAME.local
+        "grafana.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

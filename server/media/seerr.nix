@@ -49,8 +49,15 @@
   programs.rust-motd.settings.service_status."seerr" = "seerr";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 seerr.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # seerr.$HOSTNAME.$DOMAIN
+        "seerr.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # seerr.$HOSTNAME.local
+        "seerr.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

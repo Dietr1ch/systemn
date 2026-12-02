@@ -64,8 +64,15 @@
   programs.rust-motd.settings.service_status."radarr" = "radarr";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 radarr.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # radarr.$HOSTNAME.$DOMAIN
+        "radarr.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # radarr.$HOSTNAME.local
+        "radarr.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

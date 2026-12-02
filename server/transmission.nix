@@ -81,8 +81,15 @@
   programs.rust-motd.settings.service_status."transmission" = "transmission";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 transmission.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # transmission.$HOSTNAME.$DOMAIN
+        "transmission.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # transmission.$HOSTNAME.local
+        "transmission.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

@@ -122,8 +122,15 @@
   programs.rust-motd.settings.service_status."forgejo" = "forgejo";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 forgejo.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # forgejo.$HOSTNAME.$DOMAIN
+        "forgejo.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # forgejo.$HOSTNAME.local
+        "forgejo.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

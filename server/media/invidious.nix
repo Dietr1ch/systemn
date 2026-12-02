@@ -73,8 +73,15 @@
   programs.rust-motd.settings.service_status."invidious" = "invidious";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 invidious.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # invidious.$HOSTNAME.$DOMAIN
+        "invidious.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # invidious.$HOSTNAME.local
+        "invidious.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

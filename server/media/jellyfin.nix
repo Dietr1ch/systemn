@@ -79,8 +79,15 @@
   programs.rust-motd.settings.service_status."jellyfin" = "jellyfin";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 jellyfin.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # jellyfin.$HOSTNAME.$DOMAIN
+        "jellyfin.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # jellyfin.$HOSTNAME.local
+        "jellyfin.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

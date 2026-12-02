@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 # https://wiki.nixos.org/wiki/Prometheus
 {
@@ -41,8 +41,15 @@
   };
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 prometheus.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # prometheus.$HOSTNAME.$DOMAIN
+        "prometheus.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # prometheus.$HOSTNAME.local
+        "prometheus.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

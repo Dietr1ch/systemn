@@ -70,8 +70,15 @@
   programs.rust-motd.settings.service_status."nix-serve" = "nix-serve";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 nix.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # nix.$HOSTNAME.$DOMAIN
+        "nix.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # nix.$HOSTNAME.local
+        "nix.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

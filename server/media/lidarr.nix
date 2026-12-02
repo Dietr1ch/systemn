@@ -64,8 +64,15 @@
   programs.rust-motd.settings.service_status."lidarr" = "lidarr";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 lidarr.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # lidarr.$HOSTNAME.$DOMAIN
+        "lidarr.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # lidarr.$HOSTNAME.local
+        "lidarr.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

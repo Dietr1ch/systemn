@@ -64,8 +64,15 @@
   programs.rust-motd.settings.service_status."sonarr" = "sonarr";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 sonarr.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # sonarr.$HOSTNAME.$DOMAIN
+        "sonarr.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # sonarr.$HOSTNAME.local
+        "sonarr.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

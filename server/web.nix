@@ -84,8 +84,15 @@
   }; # ..networking
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 ${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # $HOSTNAME.$DOMAIN
+        "${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # $HOSTNAME.local
+        "${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }

@@ -57,8 +57,15 @@
   programs.rust-motd.settings.service_status."bazarr" = "bazarr";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 bazarr.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = [
+        # bazarr.$HOSTNAME.$DOMAIN
+        "bazarr.${config.networking.hostName}.${config.networking.domain}"
+      ]
+      ++ lib.optionals (config.networking.domain != "local") [
+        # bazarr.$HOSTNAME.local
+        "bazarr.${config.networking.hostName}.local"
+      ];
+    }; # ..networking.hosts
   }; # ..networking
 }
