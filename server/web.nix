@@ -25,6 +25,8 @@
           # addSSL = true;
           # enableACME = true;
 
+          default = true;
+
           serverAliases =
             [ ]
             ++ lib.optionals (config.networking.domain != "local") [
