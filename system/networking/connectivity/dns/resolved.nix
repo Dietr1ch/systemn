@@ -43,14 +43,14 @@
               {
                 operand = "dest.ip";
 
-                data = "127.0.0.53";
                 type = "simple";
+                data = "127.0.0.53";
               }
               {
                 operand = "dest.port";
 
-                data = "53";
                 type = "simple";
+                data = "53";
               }
             ];
             type = "list";
@@ -75,20 +75,20 @@
               {
                 operand = "dest.port";
 
-                data = "5353";
                 type = "simple";
+                data = "5353";
               }
               {
                 operand = "user.id";
 
-                data = "153";
                 type = "simple";
+                data = "153";
               }
               {
                 operand = "process.path";
 
-                data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
                 type = "simple";
+                data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
               }
             ];
             type = "list";
@@ -113,20 +113,20 @@
               {
                 operand = "dest.ip";
 
-                data = "127.0.0.55";
                 type = "simple";
+                data = "127.0.0.55";
               }
               {
                 operand = "dest.port";
 
-                data = "53";
                 type = "simple";
+                data = "53";
               }
               {
                 operand = "process.path";
 
-                data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
                 type = "simple";
+                data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
               }
             ];
             type = "list";
