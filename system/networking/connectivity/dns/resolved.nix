@@ -27,11 +27,11 @@
       rules = {
 
         # INTENT: Anyone can query resolved at 127.0.0.53:53
-        "0-OPEN-resolved-53" = {
+        "0-ALLOW-resolved-53" = {
           created = "2024-11-27T22:00:00-03:00";
           updated = "2024-11-27T22:00:00-03:00";
 
-          name = "0-OPEN-resolved-53";
+          name = "0-ALLOW-resolved-53";
           enabled = true;
           precedence = true;
           action = "allow";
@@ -55,7 +55,7 @@
             ];
             type = "list";
           };
-        }; # "0-OPEN-resolved-53"
+        }; # "0-ALLOW-resolved-53"
         # TODO: Allow querying resolved at 127.0.0.54:53
 
         # Link-local Multicast Name Resolution (LLMNR)

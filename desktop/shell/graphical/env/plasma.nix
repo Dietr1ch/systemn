@@ -24,11 +24,11 @@
       rules = {
 
         # INTENT: KDEConnect can discover the local network (IPv6 ff02::/64 on port 5353)
-        "0-OPEN-kdeconnect-ff02_64-5353" = {
+        "0-ALLOW-kdeconnect-ff02_64-5353" = {
           created = "2024-11-27T22:00:00-03:00";
           updated = "2024-11-27T22:00:00-03:00";
 
-          name = "0-OPEN-kdeconnect-ff02_64-5353";
+          name = "0-ALLOW-kdeconnect-ff02_64-5353";
           enabled = true;
           precedence = true;
           action = "allow";
@@ -58,14 +58,14 @@
             ];
             type = "list";
           };
-        }; # "0-OPEN-kdeconnect-ff02_64-5353"
+        }; # "0-ALLOW-kdeconnect-ff02_64-5353"
 
         # INTENT: KDEConnect can discover the local network (IPv6 fe80::/64 on port 5353)
-        "0-OPEN-kdeconnect-fe80_64-5353" = {
+        "0-ALLOW-kdeconnect-fe80_64-5353" = {
           created = "2024-11-27T22:00:00-03:00";
           updated = "2024-11-27T22:00:00-03:00";
 
-          name = "0-OPEN-kdeconnect-fe80_64-5353";
+          name = "0-ALLOW-kdeconnect-fe80_64-5353";
           enabled = true;
           precedence = true;
           action = "allow";
@@ -95,14 +95,14 @@
             ];
             type = "list";
           };
-        }; # "0-OPEN-kdeconnect-fe80_64-5353"
+        }; # "0-ALLOW-kdeconnect-fe80_64-5353"
 
         # INTENT: KDEConnect can discover the local network (IPv4 224.0.0.0/24 on port 5353)
-        "0-OPEN-kdeconnect-224-5353" = {
+        "0-ALLOW-kdeconnect-224-5353" = {
           created = "2024-11-27T22:00:00-03:00";
           updated = "2024-11-27T22:00:00-03:00";
 
-          name = "0-OPEN-kdeconnect-224-5353";
+          name = "0-ALLOW-kdeconnect-224-5353";
           enabled = true;
           precedence = true;
           action = "allow";
@@ -132,14 +132,14 @@
             ];
             type = "list";
           };
-        }; # "0-OPEN-kdeconnect-224-5353"
+        }; # "0-ALLOW-kdeconnect-224-5353"
 
         # INTENT: KDEConnect can do IPv4 broadcast
-        "0-OPEN-kdeconnect-ipv4_broadcast" = {
+        "0-ALLOW-kdeconnect-ipv4_broadcast" = {
           created = "2024-11-27T22:00:00-03:00";
           updated = "2024-11-27T22:00:00-03:00";
 
-          name = "0-OPEN-kdeconnect-ipv4_broadcast";
+          name = "0-ALLOW-kdeconnect-ipv4_broadcast";
           enabled = true;
           precedence = true;
           action = "allow";
@@ -163,14 +163,14 @@
             ];
             type = "list";
           };
-        }; # "0-OPEN-kdeconnect-ipv4_broadcast"
+        }; # "0-ALLOW-kdeconnect-ipv4_broadcast"
 
         # INTENT: KDEConnect can reach out to the local network
-        "0-OPEN-kdeconnect-192_168" = {
+        "0-ALLOW-kdeconnect-192_168" = {
           created = "2024-11-27T22:00:00-03:00";
           updated = "2024-11-27T22:00:00-03:00";
 
-          name = "0-OPEN-kdeconnect-192_168";
+          name = "0-ALLOW-kdeconnect-192_168";
           enabled = true;
           precedence = true;
           action = "allow";
@@ -194,7 +194,7 @@
             ];
             type = "list";
           };
-        }; # "0-OPEN-kdeconnect-192_168"
+        }; # "0-ALLOW-kdeconnect-192_168"
 
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
