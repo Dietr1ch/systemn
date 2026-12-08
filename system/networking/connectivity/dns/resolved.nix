@@ -50,11 +50,18 @@ in
           (match.protocol_.udp)
         ];
 
-        # INTENT: Resolved can reach AdGuardHome
-        "0-ALLOW-resolved-adguardhome" = [
+        "0-ALLOW-resolved-adguardhome-DNS" = [
           (match.user_.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.ip "127.0.0.55")
+          (match.port_.dns)
+          (match.protocol_.udp)
+        ];
+
+        "0-ALLOW-resolved-private_100-DNS" = [
+          (match.user_.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.net_.v4.private_100)
           (match.port_.dns)
           (match.protocol_.udp)
         ];
