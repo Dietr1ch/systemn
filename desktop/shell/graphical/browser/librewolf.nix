@@ -38,6 +38,14 @@ in
           (match.bin "${pkgs.librewolf}/bin/librewolf")
           (match.port_.http)
         ];
+        "0-ALLOW-Librewolf-local_v4" = [
+          (match.bin "${pkgs.librewolf}/bin/librewolf")
+          (match.net_.v4.localhost)
+        ];
+        "0-ALLOW-Librewolf-local_v6" = [
+          (match.bin "${pkgs.librewolf}/bin/librewolf")
+          (match.net_.v6.localhost)
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # ..services
