@@ -44,17 +44,17 @@
     };
     net_ = {
       # https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses
+      lan = (net "LAN");
+      multicast = (net "MULTICAST");
       v4 = {
         this = (net "0.0.0.0/8");
         localhost = (net "127.0.0.0/8");
-        multicast = (net "MULTICAST");
         private_10 = (net "10.0.0.0/8");
         private_100 = (net "100.64.0.0/10");
         private_172 = (net "172.16.0.0/12");
         private_192_0 = (net "192.0.0.0/24");
         private_192_168 = (net "192.168.0.0/16");
         link_local = (net "169.254.0.0/16");
-        lan = (net "LAN");
       };
       v6 = {
         localhost = (net "::1/128");

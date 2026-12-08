@@ -1,5 +1,9 @@
 { config, pkgs, ... }:
 
+let
+  helpers = import ../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match;
+in
 {
   programs = {
     # https://search.nixos.org/options?channel=unstable&query=programs.ssh
@@ -72,6 +76,17 @@
         Banner = builtins.toFile "ssh_banner" config.networking.hostName;
       };
     }; # ..services.openssh
+
+    opensnitch = {
+      # https://github.com/evilsocket/opensnitch/wiki/Rules
+      rules = builtins.mapAttrs mkList {
+        "0-ALLOW-ssh-lan" = [
+          (match.bin "${pkgs.openssh}/bin/ssh")
+          (match.net_.lan)
+          (match.port_.ssh)
+        ];
+      }; # ..services.opensnitch.rules
+    }; # ..services.opensnitch
   }; # ..services
 
   systemd = {
