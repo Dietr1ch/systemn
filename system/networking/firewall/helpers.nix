@@ -37,11 +37,11 @@
       v4 = {
         this = "0.0.0.0/8";
         localhost = "127.0.0.0/8";
-        private_10 = "10.0.0.0/8";
-        private_100 = "100.64.0.0/10";
-        private_172 = "172.16.0.0/12";
-        private_192_0 = "192.0.0.0/24";
-        private_192_168 = "192.168.0.0/16";
+        private_10 = "10.0.0.0/8"; # Private network
+        private_100 = "100.64.0.0/10"; # Shared address space (Used by CGNAT)
+        private_172 = "172.16.0.0/12"; # Private network
+        private_192_0 = "192.0.0.0/24"; # IETF Protocol Assignments
+        private_192_168 = "192.168.0.0/16"; # Private network
         link_local = "169.254.0.0/16";
       };
       v6 = {
