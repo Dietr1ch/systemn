@@ -44,6 +44,7 @@
     };
     net_ = {
       # https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses
+      # https://github.com/evilsocket/opensnitch/tree/master/ui/opensnitch/dialogs/ruleseditor/constants.py#L7
       lan = (net "LAN");
       multicast = (net "MULTICAST");
       v4 = {
