@@ -14,26 +14,43 @@ in
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       rules = builtins.mapAttrs mkList {
-        "0-ALLOW-NetBird-stun" = [
+        # systemd-resolved
+        # ----------------
+        "0-ALLOW-resolved-NetBird_stun" = [
           (match.user_.resolved)
-          (match.bin "${pkgs.netbird}/bin/netbird")
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "stun.netbird.io")
+          (match.port_.dns)
+          (match.protocol_.udp)
         ];
-        "0-ALLOW-NetBird-turn" = [
+        "0-ALLOW-resolved-NetBird_turn" = [
           (match.user_.resolved)
-          (match.bin "${pkgs.netbird}/bin/netbird")
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "turn.netbird.io")
+          (match.port_.dns)
+          (match.protocol_.udp)
+        ];
+
+        # Netbird
+        # -------
+        "0-ALLOW-NetBird-signal-https" = [
+          (match.user_.root)
+          (match.bin "${pkgs.netbird}/bin/netbird")
+          (match.host "signal.netbird.io")
+          (match.port_.https)
         ];
 
         "0-ALLOW-NetBird-local_discovery" = [
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "local")
-          (match.port "53")
+          (match.port_.dns)
+          (match.protocol_.udp)
         ];
         "0-ALLOW-NetBird-local_dns" = [
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "local")
-          (match.port "53")
+          (match.port_.dns)
+          (match.protocol_.udp)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
