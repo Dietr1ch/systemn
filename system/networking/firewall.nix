@@ -1,9 +1,16 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }:
 
+let
+  helpers = import ../../system/networking/connectivity/vpn/netbird/helpers.nix {
+    inherit config pkgs;
+  };
+  inherit (helpers) mkList match;
+in
 {
   networking = {
     # https://nixos.wiki/wiki/Firewall
@@ -35,25 +42,13 @@
       };
 
       # https://github.com/evilsocket/opensnitch/wiki/Rules
-      rules = {
-
-        "0-ALLOW-timesyncd" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-timesyncd";
-          enabled = true;
-          precedence = false;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "process.path";
-
-            data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-timesyncd";
-            type = "simple";
-          };
-        }; # "0-ALLOW-timesyncd"
-
+      rules = builtins.mapAttrs mkList {
+        "0-ALLOW-timesyncd" = [
+          (match.user_.timesync)
+          (match.bin "${lib.getBin pkgs.systemd}/lib/systemd/systemd-timesyncd")
+          (match.port_.time)
+          (match.protocol_.udp)
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # ..services

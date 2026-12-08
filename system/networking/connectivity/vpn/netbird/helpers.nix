@@ -27,6 +27,7 @@
     user_ = {
       root = (user config.users.users.root.uid);
       resolved = (user config.users.users.systemd-resolve.uid);
+      timesync = (user config.users.users.systemd-timesync.uid);
       adguardhome = (user config.users.users.systemd-resolve.uid);
       fwupd_refresh = (user config.users.users.fwupd-refresh.uid);
     };
@@ -94,6 +95,7 @@
       ssh = (port "22");
       dns = (port "53");
       http = (port "80");
+      time = (port "123");
       https = (port "443");
     };
 
