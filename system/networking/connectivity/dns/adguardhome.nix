@@ -1,5 +1,14 @@
-{ lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
+let
+  helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match;
+in
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.adguardhome
@@ -49,11 +58,21 @@
 
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
-      rules = {
-
-        # TODO: Whitelist DNSCrypt (127.0.0.56:53)
-        # TODO: Whitelist adguardteam.github.io:443
-
+      rules = builtins.mapAttrs mkList {
+        "0-ALLOW-adguardhome-dnscrypt_proxy-DNS" = [
+          (match.user_.adguardhome)
+          (match.bin "${pkgs.adguardhome}/bin/AdGuardHome")
+          (match.ip "127.0.0.56")
+          (match.port_.dns)
+          (match.protocol_.udp)
+        ];
+        "0-ALLOW-adguardteam-adguardteam_github_io-HTTPS" = [
+          (match.user_.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.host "adguardteam.github.io")
+          (match.port_.https)
+          (match.protocol_.tcp)
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
 
