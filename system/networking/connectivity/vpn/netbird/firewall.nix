@@ -16,19 +16,19 @@ in
       rules = builtins.mapAttrs mkList {
         # systemd-resolved
         # ----------------
-        "0-ALLOW-resolved-NetBird_stun" = [
+        "0-ALLOW-resolved-NetBird_stun-DNS" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "stun.netbird.io")
           (match.port known.port.dns)
           (match.protocol known.protocol.udp)
         ];
-        "0-ALLOW-resolved-NetBird_turn" = [
+        "0-ALLOW-resolved-NetBird_turn-HTTPS" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "turn.netbird.io")
-          (match.port known.port.dns)
-          (match.protocol known.protocol.udp)
+          (match.port known.port.https)
+          (match.protocol known.protocol.tcp)
         ];
         "0-ALLOW-resolved-NetBird_api" = [
           (match.user known.user.resolved)
@@ -45,6 +45,7 @@ in
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "signal.netbird.io")
           (match.port known.port.https)
+          (match.protocol known.protocol.tcp)
         ];
 
         "0-ALLOW-NetBird-local_discovery" = [
