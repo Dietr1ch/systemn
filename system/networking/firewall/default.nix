@@ -47,6 +47,11 @@ in
           (match.port known.port.time)
           (match.protocol known.protocol.udp)
         ];
+        "0-ALLOW-kernel-ipv4_localhost" = [
+          (match.user known.user.root)
+          (match.bin "Kernel connection")
+          (match.net known.net.v4.localhost)
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # ..services
