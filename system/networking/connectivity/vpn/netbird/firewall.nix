@@ -7,7 +7,7 @@
 # TODO: Recover rules from  ~/Temp/opensnitch/2026_12_07/unix-local/
 let
   helpers = import ../../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   services = {
@@ -17,47 +17,47 @@ in
         # systemd-resolved
         # ----------------
         "0-ALLOW-resolved-NetBird_stun" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "stun.netbird.io")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
         "0-ALLOW-resolved-NetBird_turn" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "turn.netbird.io")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
         "0-ALLOW-resolved-NetBird_api" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "api.netbird.io")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
 
         # Netbird
         # -------
         "0-ALLOW-NetBird-signal-https" = [
-          (match.user_.root)
+          (match.user known.user.root)
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "signal.netbird.io")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
 
         "0-ALLOW-NetBird-local_discovery" = [
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "local")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
         "0-ALLOW-NetBird-local_dns" = [
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "local")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

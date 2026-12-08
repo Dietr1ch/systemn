@@ -7,7 +7,7 @@
 
 let
   helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   services = {
@@ -60,18 +60,18 @@ in
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-adguardhome-dnscrypt_proxy-DNS" = [
-          (match.user_.adguardhome)
+          (match.user known.user.adguardhome)
           (match.bin "${pkgs.adguardhome}/bin/AdGuardHome")
           (match.ip "127.0.0.56")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
         "0-ALLOW-adguardteam-adguardteam_github_io-HTTPS" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "adguardteam.github.io")
-          (match.port_.https)
-          (match.protocol_.tcp)
+          (match.port known.port.https)
+          (match.protocol known.protocol.tcp)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

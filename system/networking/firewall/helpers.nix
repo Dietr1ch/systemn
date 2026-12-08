@@ -18,18 +18,67 @@
     };
   };
 
-  match = rec {
+  known = {
+    # Users by UID
+    user = {
+      root = config.users.users.root.uid;
+      resolved = config.users.users.systemd-resolve.uid;
+      timesync = config.users.users.systemd-timesync.uid;
+      adguardhome = config.users.users.systemd-resolve.uid;
+      fwupd_refresh = config.users.users.fwupd-refresh.uid;
+    };
+    bin = { };
+
+    net = {
+      # https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses
+      # https://github.com/evilsocket/opensnitch/tree/master/ui/opensnitch/dialogs/ruleseditor/constants.py#L7
+      lan = "LAN";
+      multicast = "MULTICAST";
+      v4 = {
+        this = "0.0.0.0/8";
+        localhost = "127.0.0.0/8";
+        private_10 = "10.0.0.0/8";
+        private_100 = "100.64.0.0/10";
+        private_172 = "172.16.0.0/12";
+        private_192_0 = "192.0.0.0/24";
+        private_192_168 = "192.168.0.0/16";
+        link_local = "169.254.0.0/16";
+      };
+      v6 = {
+        localhost = "::1/128";
+        link_local = "fe80::/64";
+        private_internet = "fc00::/7";
+        global_internet = "ff00::/8";
+      };
+    };
+    host = { };
+    ip = {
+      v4 = {
+        localhost = "127.0.0.1";
+      };
+      v6 = {
+        localhost = "::1";
+      };
+    };
+    port = {
+      ssh = 22;
+      dns = 53;
+      http = 80;
+      time = 123;
+      https = 443;
+    };
+
+    protocol = {
+      udp = "udp";
+      tcp = "tcp";
+    };
+  };
+
+  match = {
     user = user_id: {
       operand = "user.id";
       type = "network";
       data = toString user_id;
-    };
-    user_ = {
-      root = (user config.users.users.root.uid);
-      resolved = (user config.users.users.systemd-resolve.uid);
-      timesync = (user config.users.users.systemd-timesync.uid);
-      adguardhome = (user config.users.users.systemd-resolve.uid);
-      fwupd_refresh = (user config.users.users.fwupd-refresh.uid);
     };
     bin = path: {
       operand = "process.path";
@@ -37,32 +86,33 @@
       data = path;
     };
 
+    # From net/host/ip/port
+    from_net = net_str: {
+      operand = "src.network";
+      type = "network";
+      data = net_str;
+    };
+    from_host = host_str: {
+      operand = "src.host";
+      type = "network";
+      data = host_str;
+    };
+    from_ip = ip_str: {
+      operand = "src.ip";
+      type = "simple";
+      data = ip_str;
+    };
+    from_port = port_str: {
+      operand = "src.port";
+      type = "simple";
+      data = toString port_str;
+    };
+
+    # To net/host/ip/port
     net = net_str: {
       operand = "dest.network";
       type = "network";
       data = net_str;
-    };
-    net_ = {
-      # https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses
-      # https://github.com/evilsocket/opensnitch/tree/master/ui/opensnitch/dialogs/ruleseditor/constants.py#L7
-      lan = (net "LAN");
-      multicast = (net "MULTICAST");
-      v4 = {
-        this = (net "0.0.0.0/8");
-        localhost = (net "127.0.0.0/8");
-        private_10 = (net "10.0.0.0/8");
-        private_100 = (net "100.64.0.0/10");
-        private_172 = (net "172.16.0.0/12");
-        private_192_0 = (net "192.0.0.0/24");
-        private_192_168 = (net "192.168.0.0/16");
-        link_local = (net "169.254.0.0/16");
-      };
-      v6 = {
-        localhost = (net "::1/128");
-        link_local = (net "fe80::/64");
-        private_internet = (net "fc00::/7");
-        global_internet = (net "ff00::/8");
-      };
     };
     host = host_str: {
       operand = "dest.host";
@@ -79,35 +129,16 @@
       type = "simple";
       data = ip_str;
     };
-    ip_ = {
-      v4 = {
-        localhost = (ip "127.0.0.1");
-      };
-      v6 = {
-        localhost = (ip "::1");
-      };
-    };
     port = port_str: {
       operand = "dest.port";
       type = "simple";
       data = toString port_str;
-    };
-    port_ = {
-      ssh = (port 22);
-      dns = (port 53);
-      http = (port 80);
-      time = (port 123);
-      https = (port 443);
     };
 
     protocol = protocol_name: {
       operand = "protocol";
       type = "simple";
       data = protocol_name;
-    };
-    protocol_ = {
-      udp = (protocol "udp");
-      tcp = (protocol "tcp");
     };
   };
 }

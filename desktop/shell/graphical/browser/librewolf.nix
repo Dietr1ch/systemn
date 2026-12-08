@@ -2,7 +2,7 @@
 
 let
   helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   nixpkgs.overlays = [
@@ -30,19 +30,19 @@ in
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-Librewolf-HTTPS" = [
           (match.bin "${pkgs.librewolf}/bin/librewolf")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
         "0-ALLOW-Librewolf-HTTP" = [
           (match.bin "${pkgs.librewolf}/bin/librewolf")
-          (match.port_.http)
+          (match.port known.port.http)
         ];
         "0-ALLOW-Librewolf-local_v4" = [
           (match.bin "${pkgs.librewolf}/bin/librewolf")
-          (match.net_.v4.localhost)
+          (match.net known.net.v4.localhost)
         ];
         "0-ALLOW-Librewolf-local_v6" = [
           (match.bin "${pkgs.librewolf}/bin/librewolf")
-          (match.net_.v6.localhost)
+          (match.net known.net.v6.localhost)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

@@ -7,7 +7,7 @@
 
 let
   helpers = import ./helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   networking = {
@@ -42,10 +42,10 @@ in
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-timesyncd" = [
-          (match.user_.timesync)
+          (match.user known.user.timesync)
           (match.bin "${lib.getBin pkgs.systemd}/lib/systemd/systemd-timesyncd")
-          (match.port_.time)
-          (match.protocol_.udp)
+          (match.port known.port.time)
+          (match.protocol known.protocol.udp)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

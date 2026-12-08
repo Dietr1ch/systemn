@@ -2,7 +2,7 @@
 
 let
   helpers = import ../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   programs = {
@@ -82,8 +82,8 @@ in
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-ssh-lan" = [
           (match.bin "${pkgs.openssh}/bin/ssh")
-          (match.net_.lan)
-          (match.port_.ssh)
+          (match.net known.net.lan)
+          (match.port known.port.ssh)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

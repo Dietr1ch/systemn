@@ -7,7 +7,7 @@
 
 let
   helpers = import ../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   # https://search.nixos.org/options?channel=unstable&query=nix
@@ -117,34 +117,34 @@ in
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-nix-cache-nixos" = [
-          (match.user_.root)
+          (match.user known.user.root)
           (match.bin "${pkgs.nix}/bin/nix")
           (match.host "cache.nixos.org")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
         "0-ALLOW-nix-cache-nixos-channels" = [
           (match.bin "${pkgs.nix}/bin/nix")
           (match.host "channels.nixos.org")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
         "0-ALLOW-nix-cache-cachix" = [
-          (match.user_.root)
+          (match.user known.user.root)
           (match.bin "${pkgs.nix}/bin/nix")
           # NOTE: This might need additional '\' escaping
           (match.host_regex "^(|.*\\.)cachix\\.org$")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
         "0-ALLOW-nix-cache-fastly-ssl" = [
-          (match.user_.root)
+          (match.user known.user.root)
           (match.bin "${pkgs.nix}/bin/nix")
           (match.host "aseipp-nix-cache.global.ssl.fastly.net")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
         "0-ALLOW-nix-cache-fastly-freetls" = [
-          (match.user_.root)
+          (match.user known.user.root)
           (match.bin "${pkgs.nix}/bin/nix")
           (match.host "aseipp-nix-cache.freetls.fastly.net")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

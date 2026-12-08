@@ -2,7 +2,7 @@
 
 let
   helpers = import ../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   # https://search.nixos.org/options?channel=unstable&query=programs.thunderbird
@@ -25,7 +25,7 @@ in
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-telegram-https" = [
           (match.bin "${pkgs.telegram-desktop}/bin/.Telegram-wrapped")
-          (match.port_.https)
+          (match.port known.port.https)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch

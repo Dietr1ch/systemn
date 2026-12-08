@@ -7,7 +7,7 @@
 
 let
   helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
-  inherit (helpers) mkList match;
+  inherit (helpers) mkList match known;
 in
 {
   services = {
@@ -37,33 +37,33 @@ in
         # INTENT: Anyone can query resolved at 127.0.0.53:53
         "0-ALLOW-resolved-DNS" = [
           (match.ip "127.0.0.53")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
 
         # Link-local Multicast Name Resolution (LLMNR)
         "0-ALLOW-resolved-llmnr" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
-          (match.net_.lan)
+          (match.net known.net.lan)
           (match.port 5353)
-          (match.protocol_.udp)
+          (match.protocol known.protocol.udp)
         ];
 
         "0-ALLOW-resolved-adguardhome-DNS" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.ip "127.0.0.55")
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
 
         "0-ALLOW-resolved-private_100-DNS" = [
-          (match.user_.resolved)
+          (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
-          (match.net_.v4.private_100)
-          (match.port_.dns)
-          (match.protocol_.udp)
+          (match.net known.net.v4.private_100)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
         ];
 
       }; # ..services.opensnitch.rules
