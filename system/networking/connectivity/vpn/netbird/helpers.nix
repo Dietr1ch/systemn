@@ -67,6 +67,11 @@
       type = "network";
       data = host_str;
     };
+    host_regex = regex_str: {
+      operand = "dest.host";
+      type = "regexp";
+      data = regex_str;
+    };
     ip = ip_str: {
       operand = "dest.ip";
       type = "simple";
