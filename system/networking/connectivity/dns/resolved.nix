@@ -33,114 +33,31 @@ in
 
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
-      rules = {
-
+      rules = builtins.mapAttrs mkList {
         # INTENT: Anyone can query resolved at 127.0.0.53:53
-        "0-ALLOW-resolved-53" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-resolved-53";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.ip";
-
-                type = "simple";
-                data = "127.0.0.53";
-              }
-              {
-                operand = "dest.port";
-
-                type = "simple";
-                data = "53";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-resolved-53"
-        # TODO: Allow querying resolved at 127.0.0.54:53
+        "0-ALLOW-resolved-DNS" = [
+          (match.ip "127.0.0.53")
+          (match.port_.dns)
+          (match.protocol_.udp)
+        ];
 
         # Link-local Multicast Name Resolution (LLMNR)
-        "0-ALLOW-resolved-llmnr" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-resolved-llmnr";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.port";
-
-                type = "simple";
-                data = "5353";
-              }
-              {
-                operand = "user.id";
-
-                type = "simple";
-                data = "153";
-              }
-              {
-                operand = "process.path";
-
-                type = "simple";
-                data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-resolved-llmnr"
+        "0-ALLOW-resolved-llmnr" = [
+          (match.user_.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.net_.lan)
+          (match.port 5353)
+          (match.protocol_.udp)
+        ];
 
         # INTENT: Resolved can reach AdGuardHome
-        "0-ALLOW-resolved-adguardhome" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-resolved-adguardhome";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              # NOTE: AdGuardHome runs at 127.0.0.55:53
-              {
-                operand = "dest.ip";
-
-                type = "simple";
-                data = "127.0.0.55";
-              }
-              {
-                operand = "dest.port";
-
-                type = "simple";
-                data = "53";
-              }
-              {
-                operand = "process.path";
-
-                type = "simple";
-                data = "${lib.getBin pkgs.systemd}/lib/systemd/systemd-resolved";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-resolved-adguardhome"
+        "0-ALLOW-resolved-adguardhome" = [
+          (match.user_.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.ip "127.0.0.55")
+          (match.port_.dns)
+          (match.protocol_.udp)
+        ];
 
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
