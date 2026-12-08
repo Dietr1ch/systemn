@@ -28,12 +28,12 @@ in
           (match.port known.port.https)
           (match.protocol known.protocol.tcp)
         ];
-        "0-ALLOW-resolved-NetBird_api" = [
+        "0-ALLOW-resolved-NetBird_api-HTTPS" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "api.netbird.io")
-          (match.port known.port.dns)
-          (match.protocol known.protocol.udp)
+          (match.port known.port.https)
+          (match.protocol known.protocol.tcp)
         ];
 
         # Netbird
