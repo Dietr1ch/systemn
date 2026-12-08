@@ -66,10 +66,9 @@ in
           (match.port known.port.dns)
           (match.protocol known.protocol.udp)
         ];
-        "0-ALLOW-adguardteam-adguardteam_github_io-HTTPS" = [
-          (match.user known.user.resolved)
-          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
-          (match.host "adguardteam.github.io")
+        "0-ALLOW-adguardhome-HTTPS" = [
+          (match.user known.user.adguardhome)
+          (match.bin "${pkgs.adguardhome}/bin/AdGuardHome")
           (match.port known.port.https)
           (match.protocol known.protocol.tcp)
         ];
