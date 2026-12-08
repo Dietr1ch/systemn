@@ -30,6 +30,13 @@ in
           (match.port_.dns)
           (match.protocol_.udp)
         ];
+        "0-ALLOW-resolved-NetBird_api" = [
+          (match.user_.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.host "api.netbird.io")
+          (match.port_.dns)
+          (match.protocol_.udp)
+        ];
 
         # Netbird
         # -------
