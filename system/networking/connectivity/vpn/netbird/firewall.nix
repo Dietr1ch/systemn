@@ -20,8 +20,6 @@ in
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "stun.netbird.io")
-          (match.port known.port.dns)
-          (match.protocol known.protocol.udp)
         ];
         "0-ALLOW-resolved-NetBird_turn-HTTPS" = [
           (match.user known.user.resolved)
