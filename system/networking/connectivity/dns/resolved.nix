@@ -1,5 +1,14 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
+let
+  helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match;
+in
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.resolved

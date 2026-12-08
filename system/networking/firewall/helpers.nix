@@ -90,14 +90,14 @@
     port = port_str: {
       operand = "dest.port";
       type = "simple";
-      data = port_str;
+      data = toString port_str;
     };
     port_ = {
-      ssh = (port "22");
-      dns = (port "53");
-      http = (port "80");
-      time = (port "123");
-      https = (port "443");
+      ssh = (port 22);
+      dns = (port 53);
+      http = (port 80);
+      time = (port 123);
+      https = (port 443);
     };
 
     protocol = protocol_name: {
