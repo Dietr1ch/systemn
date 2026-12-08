@@ -1,9 +1,7 @@
 { config, pkgs, ... }:
 
 let
-  helpers = import ../../../../system/networking/connectivity/vpn/netbird/helpers.nix {
-    inherit config pkgs;
-  };
+  helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
   inherit (helpers) mkList match;
 in
 {

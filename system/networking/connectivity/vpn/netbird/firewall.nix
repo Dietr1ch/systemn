@@ -6,7 +6,7 @@
 
 # TODO: Recover rules from  ~/Temp/opensnitch/2026_12_07/unix-local/
 let
-  helpers = import ./helpers.nix { inherit config pkgs; };
+  helpers = import ../../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
   inherit (helpers) mkList match;
 in
 {

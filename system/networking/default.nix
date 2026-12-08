@@ -5,9 +5,9 @@
   imports = [
     ./config
     ./connectivity
+    ./firewall
 
     ./information.nix
-    ./firewall.nix
     ./tools.nix
   ];
 
