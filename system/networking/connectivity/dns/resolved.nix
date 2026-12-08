@@ -58,10 +58,38 @@ in
           (match.protocol known.protocol.udp)
         ];
 
+        "0-ALLOW-resolved-private_10-DNS" = [
+          (match.user known.user.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.net known.net.v4.private_10)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
+        ];
         "0-ALLOW-resolved-private_100-DNS" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.net known.net.v4.private_100)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
+        ];
+        "0-ALLOW-resolved-private_172-DNS" = [
+          (match.user known.user.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.net known.net.v4.private_172)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
+        ];
+        "0-ALLOW-resolved-private_192_168-DNS" = [
+          (match.user known.user.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.net known.net.v4.private_192_168)
+          (match.port known.port.dns)
+          (match.protocol known.protocol.udp)
+        ];
+        "0-ALLOW-resolved-private_internet-DNS" = [
+          (match.user known.user.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.net known.net.v6.private_internet)
           (match.port known.port.dns)
           (match.protocol known.protocol.udp)
         ];
