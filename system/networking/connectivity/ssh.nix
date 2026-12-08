@@ -71,7 +71,7 @@
 
         Banner = builtins.toFile "ssh_banner" config.networking.hostName;
       };
-    };
+    }; # ..services.openssh
   }; # ..services
 
   systemd = {
