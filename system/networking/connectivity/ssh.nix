@@ -85,6 +85,11 @@ in
           (match.net known.net.lan)
           (match.port known.port.ssh)
         ];
+        "0-ALLOW-wol-wakeup-IPv4" = [
+          (match.bin "${pkgs.wol}/bin/wol")
+          (match.host "255.255.255.255")
+          (match.port 40000)
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # ..services
