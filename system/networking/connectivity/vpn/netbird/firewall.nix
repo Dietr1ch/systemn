@@ -16,12 +16,12 @@ in
       rules = builtins.mapAttrs mkList {
         # systemd-resolved
         # ----------------
-        "0-ALLOW-resolved-NetBird_stun-DNS" = [
+        "0-ALLOW-resolved-NetBird_STUN-ALL" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "stun.netbird.io")
         ];
-        "0-ALLOW-resolved-NetBird_turn-HTTPS" = [
+        "0-ALLOW-resolved-NetBird_TURN-HTTPS" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "turn.netbird.io")
@@ -38,7 +38,7 @@ in
 
         # Netbird
         # -------
-        "0-ALLOW-NetBird-signal-https" = [
+        "0-ALLOW-NetBird-signal-HTTPS" = [
           (match.user known.user.root)
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.host "signal.netbird.io")
