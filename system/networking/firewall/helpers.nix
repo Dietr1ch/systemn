@@ -77,7 +77,7 @@
   match = {
     user = user_id: {
       operand = "user.id";
-      type = "network";
+      type = "simple";
       data = toString user_id;
     };
     bin = path: {
@@ -94,7 +94,7 @@
     };
     from_host = host_str: {
       operand = "src.host";
-      type = "network";
+      type = "simple";
       data = host_str;
     };
     from_ip = ip_str: {
@@ -116,7 +116,7 @@
     };
     host = host_str: {
       operand = "dest.host";
-      type = "network";
+      type = "simple";
       data = host_str;
     };
     host_regex = regex_str: {
