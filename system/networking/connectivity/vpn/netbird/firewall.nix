@@ -4,7 +4,7 @@
 # - https://wiki.nixos.org/wiki/Netbird
 # - https://docs.netbird.io/manage/peers/register-machines-using-setup-keys
 
-# TODO: Recover rules from  ~/Temp/opensnitch/2026_12_07/unix-local/
+# TODO: Recover rules from  ~/Temp/opensnitch/2026_12_08/unix-local/
 let
   helpers = import ../../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
   inherit (helpers) mkList match known;
