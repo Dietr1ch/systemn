@@ -21,12 +21,10 @@ in
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "stun.netbird.io")
         ];
-        "0-ALLOW-resolved-NetBird_TURN-HTTPS" = [
+        "0-ALLOW-resolved-NetBird_TURN-ALL" = [
           (match.user known.user.resolved)
           (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
           (match.host "turn.netbird.io")
-          (match.port known.port.https)
-          (match.protocol known.protocol.tcp)
         ];
         "0-ALLOW-resolved-NetBird_api-HTTPS" = [
           (match.user known.user.resolved)
