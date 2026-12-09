@@ -97,6 +97,11 @@
       type = "simple";
       data = host_str;
     };
+    from_host_regex = regex_str: {
+      operand = "src.host";
+      type = "regexp";
+      data = regex_str;
+    };
     from_ip = ip_str: {
       operand = "src.ip";
       type = "simple";
