@@ -1,8 +1,4 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 
 {
   services = {
@@ -52,8 +48,8 @@
           operator = {
             operand = "process.path";
 
-            data = "${lib.getBin pkgs.dnscrypt-proxy}/dnscrypt-proxy";
             type = "simple";
+            data = "${lib.getBin pkgs.dnscrypt-proxy}/dnscrypt-proxy";
           };
         }; # "0-ALLOW-DNSCrypt"
 
