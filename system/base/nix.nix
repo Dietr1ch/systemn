@@ -71,7 +71,7 @@ in
         # (Cache v2 uses the same public keys)
 
         # nixpkgs-update-cache
-        "nixpkgs-update-cache.nix-community.org-1:U8d6wiQecHUPJFSqHN9GSSmNkmdiFW7GW7WNAnHW0SM="
+        "nixpkgs-update-cache.nixos.org-1:U8d6wiQecHUPJFSqHN9GSSmNkmdiFW7GW7WNAnHW0SM="
       ];
 
       # https://nix.dev/manual/nix/2.35/command-ref/conf-file.html#conf-max-substitution-jobs
