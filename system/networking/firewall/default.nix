@@ -52,6 +52,17 @@ in
           (match.bin "Kernel connection")
           (match.net known.net.v4.localhost)
         ];
+
+        "0-ALLOW-resolved-STUN-p3478" = [
+          (match.user known.user.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.port 3478)
+        ];
+        "0-ALLOW-resolved-STUN-p5349" = [
+          (match.user known.user.resolved)
+          (match.bin "${pkgs.systemd}/lib/systemd/systemd-resolved")
+          (match.port 5349)
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # ..services
