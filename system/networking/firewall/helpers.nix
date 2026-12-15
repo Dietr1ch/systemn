@@ -4,10 +4,10 @@
   mkList =
     name: ls:
     let
-      isSingleton = builtins.length ls == 1;
+      _isSingleton = builtins.length ls == 1;
 
       operator =
-        if isSingleton then
+        if _isSingleton then
           (builtins.head ls)
         else
           {
@@ -17,18 +17,21 @@
             list = ls;
           };
     in
-    {
-      created = "2026-12-06T22:00:00-03:00";
-      updated = "2026-12-06T22:00:00-03:00";
+    if ls == [ ] then
+      throw "mkList: '${name}' received an rule list"
+    else
+      {
+        created = "2026-12-06T22:00:00-03:00";
+        updated = "2026-12-06T22:00:00-03:00";
 
-      name = name;
-      enabled = true;
-      precedence = true;
-      action = "allow";
-      duration = "always";
+        name = name;
+        enabled = true;
+        precedence = true;
+        action = "allow";
+        duration = "always";
 
-      operator = operator;
-    };
+        operator = operator;
+      };
 
   known = {
     # Users by UID
