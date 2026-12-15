@@ -46,16 +46,9 @@ in
 
         "0-ALLOW-NetBird-local_discovery" = [
           (match.bin "${pkgs.netbird}/bin/netbird")
-          (match.host "local")
-          (match.port known.port.dns)
-          (match.protocol known.protocol.udp)
+          (match.net known.net.lan)
         ];
-        "0-ALLOW-NetBird-local_dns" = [
-          (match.bin "${pkgs.netbird}/bin/netbird")
-          (match.host "local")
-          (match.port known.port.dns)
-          (match.protocol known.protocol.udp)
-        ];
+
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # .services
