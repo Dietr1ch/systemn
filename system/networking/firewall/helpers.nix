@@ -55,6 +55,7 @@
     ip = {
       v4 = {
         localhost = "127.0.0.1";
+        broadcast = "255.255.255.255";
       };
       v6 = {
         localhost = "::1";

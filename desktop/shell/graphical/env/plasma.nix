@@ -1,6 +1,16 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 # ~/Projects/nixpkgs/nixos/modules/services/desktop-managers/plasma6.nix
+
+let
+  helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match known;
+in
 {
   programs = {
     # ~/Projects/nixpkgs/nixos/modules/programs/xwayland.nix
@@ -21,180 +31,17 @@
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       # https://search.nixos.org/options?channel=unstable&query=services.opensnitch.rules
-      rules = {
+      rules = builtins.mapAttrs mkList {
 
-        # INTENT: KDEConnect can discover the local network (IPv6 ff02::/64 on port 5353)
-        "0-ALLOW-kdeconnect-ff02_64-5353" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
+        "0-ALLOW-kdeconnect-lan" = [
+          (match.bin "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped")
+          (match.net known.net.lan)
+        ];
 
-          name = "0-ALLOW-kdeconnect-ff02_64-5353";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                data = "ff02::/64";
-                type = "network";
-              }
-              {
-                operand = "dest.port";
-
-                data = "5353";
-                type = "simple";
-              }
-              {
-                operand = "process.path";
-
-                data = "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-kdeconnect-ff02_64-5353"
-
-        # INTENT: KDEConnect can discover the local network (IPv6 fe80::/64 on port 5353)
-        "0-ALLOW-kdeconnect-fe80_64-5353" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-kdeconnect-fe80_64-5353";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                data = "fe80::/64";
-                type = "network";
-              }
-              {
-                operand = "dest.port";
-
-                data = "5353";
-                type = "simple";
-              }
-              {
-                operand = "process.path";
-
-                data = "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-kdeconnect-fe80_64-5353"
-
-        # INTENT: KDEConnect can discover the local network (IPv4 224.0.0.0/24 on port 5353)
-        "0-ALLOW-kdeconnect-224-5353" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-kdeconnect-224-5353";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                data = "224.0.0.0/24";
-                type = "network";
-              }
-              {
-                operand = "dest.port";
-
-                data = "5353";
-                type = "simple";
-              }
-              {
-                operand = "process.path";
-
-                data = "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-kdeconnect-224-5353"
-
-        # INTENT: KDEConnect can do IPv4 broadcast
-        "0-ALLOW-kdeconnect-ipv4_broadcast" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-kdeconnect-ipv4_broadcast";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.ip";
-
-                data = "255.255.255.255";
-                type = "simple";
-              }
-              {
-                operand = "process.path";
-
-                data = "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-kdeconnect-ipv4_broadcast"
-
-        # INTENT: KDEConnect can reach out to the local network
-        "0-ALLOW-kdeconnect-192_168" = {
-          created = "2024-11-27T22:00:00-03:00";
-          updated = "2024-11-27T22:00:00-03:00";
-
-          name = "0-ALLOW-kdeconnect-192_168";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                data = "192.168.0.0/16";
-                type = "network";
-              }
-              {
-                operand = "process.path";
-
-                data = "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-kdeconnect-192_168"
+        "0-ALLOW-kdeconnect-broadcast" = [
+          (match.bin "${lib.getBin pkgs.kdePackages.kdeconnect-kde}/bin/.kdeconnectd-wrapped")
+          (match.ip known.ip.v4.broadcast)
+        ];
 
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
