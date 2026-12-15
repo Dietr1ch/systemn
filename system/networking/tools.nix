@@ -32,6 +32,14 @@ in
         # ----
         # TODO: Add rules for doge
 
+        # wol
+        # --
+        "0-ALLOW-wol" = [
+          (match.bin "${pkgs.wol}/bin/wol")
+          (match.ip known.ip.v4.broadcast)
+          (match.port 40000)
+        ];
+
         # xh
         # --
         "0-ALLOW-xh-HTTPS" = [
