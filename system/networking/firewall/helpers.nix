@@ -1,22 +1,34 @@
 { config, ... }:
 
 {
-  mkList = name: ls: {
-    created = "2026-12-06T22:00:00-03:00";
-    updated = "2026-12-06T22:00:00-03:00";
+  mkList =
+    name: ls:
+    let
+      isSingleton = builtins.length ls == 1;
 
-    name = name;
-    enabled = true;
-    precedence = true;
-    action = "allow";
-    duration = "always";
-    operator = {
-      operand = "list";
+      operator =
+        if isSingleton then
+          (builtins.head ls)
+        else
+          {
+            operand = "list";
 
-      list = ls;
-      type = "list";
+            type = "list";
+            list = ls;
+          };
+    in
+    {
+      created = "2026-12-06T22:00:00-03:00";
+      updated = "2026-12-06T22:00:00-03:00";
+
+      name = name;
+      enabled = true;
+      precedence = true;
+      action = "allow";
+      duration = "always";
+
+      operator = operator;
     };
-  };
 
   known = {
     # Users by UID
