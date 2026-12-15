@@ -1,5 +1,9 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
+let
+  helpers = import ../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match known;
+in
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.syncthing
@@ -18,103 +22,22 @@
 
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
-      rules = {
+      rules = builtins.mapAttrs mkList {
+        "0-ALLOW-syncthing-IPv4_announce" = [
+          (match.bin "${pkgs.syncthing}/bin/syncthing")
+          (match.host "discovery-announce-v4.syncthing.net")
+          (match.port known.port.https)
+          (match.protocol known.protocol.tcp)
+        ];
+        "0-ALLOW-syncthing-local_discovery" = [
+          (match.bin "${pkgs.syncthing}/bin/syncthing")
+          (match.net known.net.multicast)
+        ];
 
-        "0-ALLOW-Syncthing-IPv4_announce" = {
-          created = "2026-12-06T22:00:00-03:00";
-          updated = "2026-12-06T22:00:00-03:00";
-
-          name = "0-ALLOW-Syncthing-IPv4_announce";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.host";
-
-                type = "simple";
-                data = "discovery-announce-v4.syncthing.net";
-              }
-              {
-                operand = "dest.port";
-                type = "simple";
-                data = "443";
-              }
-              {
-                operand = "process.path";
-
-                type = "simple";
-                data = "${pkgs.syncthing}/bin/syncthing";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-Syncthing-IPv4_announce"
-
-        "0-ALLOW-Syncthing-local_discovery" = {
-          created = "2026-12-06T22:00:00-03:00";
-          updated = "2026-12-06T22:00:00-03:00";
-
-          name = "0-ALLOW-Syncthing-local_discovery";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                type = "network";
-                data = "MULTICAST";
-              }
-              {
-                operand = "process.path";
-
-                type = "simple";
-                data = "${pkgs.syncthing}/bin/syncthing";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-Syncthing-local_discovery"
-
-        "0-ALLOW-Syncthing-stun" = {
-          created = "2026-12-06T22:00:00-03:00";
-          updated = "2026-12-06T22:00:00-03:00";
-
-          name = "0-ALLOW-Syncthing-stun";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.host";
-
-                type = "simple";
-                data = "stun.voipstunt.com";
-              }
-              {
-                operand = "process.path";
-
-                type = "simple";
-                data = "${pkgs.syncthing}/bin/syncthing";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-Syncthing-stun"
-
+        "0-ALLOW-syncthing-STUN-voipstunt" = [
+          (match.bin "${pkgs.syncthing}/bin/syncthing")
+          (match.host "stun.voipstunt.com")
+        ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # ..services
