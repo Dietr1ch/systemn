@@ -26,6 +26,7 @@
       timesync = config.users.users.systemd-timesync.uid;
       adguardhome = config.users.users.systemd-resolve.uid;
       fwupd_refresh = config.users.users.fwupd-refresh.uid;
+      avahi = config.users.users.avahi.uid;
     };
     bin = { };
 

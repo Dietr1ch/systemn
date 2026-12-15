@@ -5,6 +5,10 @@
   ...
 }:
 
+let
+  helpers = import ../../../../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match known;
+in
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.avahi
@@ -49,85 +53,14 @@
 
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
-      rules = {
+      rules = builtins.mapAttrs mkList {
 
-        # XXX: Should be enabled by default once we match with `user.name`
-        "0-ALLOW-Avahi-IPv4_multicast" = lib.mkIf (config.users.users.avahi.uid != null) {
-          created = "2024-12-10T22:00:00-03:00";
-          updated = "2024-12-10T22:00:00-03:00";
-
-          name = "0-ALLOW-Avahi-IPv4_multicast";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                data = "224.0.0.0/24"; # IPv4 Multicast (https://en.wikipedia.org/wiki/Multicast_address#IPv4)
-                type = "network";
-              }
-              {
-                operand = "dest.port";
-
-                data = "5353";
-                type = "simple";
-              }
-              {
-                # TODO: Use the `user.name` matcher once supported (https://github.com/evilsocket/opensnitch/issues/1236)
-                operand = "user.id";
-
-                data = "${toString config.users.users.avahi.uid}";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-Avahi-IPv4_multicast"
-
-        # XXX: Should be enabled by default once we match with `user.name`
-        "0-ALLOW-Avahi-IPv6_multicast" = lib.mkIf (config.users.users.avahi.uid != null) {
-          created = "2024-12-10T22:00:00-03:00";
-          updated = "2024-12-10T22:00:00-03:00";
-
-          name = "0-ALLOW-Avahi-IPv6_multicast";
-          enabled = true;
-          precedence = true;
-          action = "allow";
-          duration = "always";
-          operator = {
-            operand = "list";
-
-            list = [
-              {
-                operand = "dest.network";
-
-                # Link-local IPv6 Multicast (https://en.wikipedia.org/wiki/Multicast_address#IPv6)
-                # NOTE: Address is actually ffX2::/16, but the flags under X don't matter.
-                data = "ff02::/16";
-                type = "network";
-              }
-              {
-                operand = "dest.port";
-
-                data = "5353";
-                type = "simple";
-              }
-              {
-                # TODO: Use the `user.name` matcher once supported (https://github.com/evilsocket/opensnitch/issues/1236)
-                operand = "user.id";
-
-                data = "${toString config.users.users.avahi.uid}";
-                type = "simple";
-              }
-            ];
-            type = "list";
-          };
-        }; # "0-ALLOW-Avahi-IPv6_multicast"
+        "0-ALLOW-avahi-lan" = [
+          (match.user known.user.avahi)
+          (match.bin "${pkgs.wol}/bin/wol")
+          (match.net known.net.lan)
+          (match.port 5353)
+        ];
 
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
