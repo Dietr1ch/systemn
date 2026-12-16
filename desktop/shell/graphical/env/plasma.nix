@@ -18,8 +18,15 @@ in
     # ~/Projects/nixpkgs/nixos/modules/programs/kdeconnect.nix
     # https://search.nixos.org/options?channel=unstable&query=programs.kdeconnect
     kdeconnect.enable = true;
-    # TODO: Consider dropping kde-pim
-    # kde-pim.enable = lib.mkForce false;  # Drop KDE PIM (KMail, Kontact, ...)
+
+    # https://search.nixos.org/options?channel=unstable&query=programs.kde-pim
+    kde-pim = {
+      enable = lib.mkForce false;
+
+      kmail = lib.mkDefault false;
+      kontact = lib.mkDefault false;
+      merkuro = lib.mkDefault false;
+    };
 
     chromium.enablePlasmaBrowserIntegration = true;
   };
@@ -119,11 +126,15 @@ in
         kate # Text editor
         kdepim-runtime # Akonadi agents and resources
         kmahjongg # KMahjongg is a tile matching game for one or two players
+        kmail
         kmines # KMines is the classic Minesweeper game
+        knewstuff
+        kontact
         konversation # User-friendly and fully-featured IRC client
         kpat # KPatience offers a selection of solitaire card games
         ksudoku # KSudoku is a logic-based symbol placement puzzle
         ktorrent # Powerful BitTorrent client
+        merkuro # Email client
 
         discover
         knewstuff
