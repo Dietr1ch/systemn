@@ -122,7 +122,19 @@ in
 
     plasma6 = {
       excludePackages = with pkgs.kdePackages; [
+        akonadi
+        akonadi-calendar
+        akonadi-contacts
+        akonadi-mime
+        akonadi-search
+        akonadiconsole
+        akregator
+        baloo
+        baloo-widgets
+        discover
         elisa # Simple music player aiming to provide a nice experience for its users
+        kaddressbook
+        kalarm
         kate # Text editor
         kdepim-runtime # Akonadi agents and resources
         kmahjongg # KMahjongg is a tile matching game for one or two players
@@ -131,14 +143,13 @@ in
         knewstuff
         kontact
         konversation # User-friendly and fully-featured IRC client
+        korganizer
         kpat # KPatience offers a selection of solitaire card games
         ksudoku # KSudoku is a logic-based symbol placement puzzle
-        ktorrent # Powerful BitTorrent client
-        merkuro # Email client
-
-        discover
-        knewstuff
         ktexteditor
+        ktorrent # Powerful BitTorrent client
+        libkgapi
+        merkuro # Email client
       ];
     };
   };
