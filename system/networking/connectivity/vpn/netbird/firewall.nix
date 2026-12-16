@@ -35,6 +35,22 @@ in
 
         # Netbird
         # -------
+        "0-ALLOW-NetBird-STUN" = [
+          (match.user known.user.root)
+          (match.bin "${pkgs.netbird}/bin/netbird")
+          (match.host "stun.netbird.io")
+        ];
+        "0-ALLOW-NetBird-TURN" = [
+          (match.user known.user.root)
+          (match.bin "${pkgs.netbird}/bin/netbird")
+          (match.host "turn.netbird.io")
+        ];
+        "0-ALLOW-NetBird-API" = [
+          (match.user known.user.root)
+          (match.bin "${pkgs.netbird}/bin/netbird")
+          (match.host "api.netbird.io")
+        ];
+
         "0-ALLOW-NetBird-signal-HTTPS" = [
           (match.user known.user.root)
           (match.bin "${pkgs.netbird}/bin/netbird")
@@ -44,6 +60,7 @@ in
         ];
 
         "0-ALLOW-NetBird-local_discovery" = [
+          (match.user known.user.root)
           (match.bin "${pkgs.netbird}/bin/netbird")
           (match.net known.net.lan)
         ];
