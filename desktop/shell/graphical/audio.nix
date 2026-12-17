@@ -9,6 +9,8 @@
 
       # BROKEN: audacity
       ardour
+
+      soundcraft
     ];
   };
 }
