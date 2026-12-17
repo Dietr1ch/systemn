@@ -6,6 +6,10 @@
 }:
 
 let
+  helpers = import ../system/networking/firewall/helpers.nix { inherit config pkgs; };
+  inherit (helpers) mkList match known;
+in
+let
   model_support = {
     # NOTE: Check with ~ollama show~
     #
@@ -61,6 +65,8 @@ in
       enable = true;
       package = lib.mkDefault pkgs.ollama-vulkan;
 
+      user = "ollama";
+
       port = lib.mkDefault 11434;
 
       # Models: https://ollama.com/library
@@ -83,6 +89,24 @@ in
         "OLLAMA_CONTEXT_LENGTH" = lib.mkDefault (toString (256 * 1024));
       };
     }; # ..services.ollama
+
+    opensnitch = {
+      # https://github.com/evilsocket/opensnitch/wiki/Rules
+      rules = builtins.mapAttrs mkList {
+        "0-ALLOW-ollama-index-HTTPS" = [
+          (match.user config.users.users.ollama.uid)
+          (match.bin "${pkgs.ollama}/bin/ollama")
+          (match.host "ollama.com")
+          (match.port known.port.https)
+        ];
+        "0-ALLOW-ollama-ollama-LAN" = [
+          (match.bin "${pkgs.ollama}/bin/ollama")
+          (match.net known.net.lan)
+          (match.port 11434)
+        ];
+      }; # ..services.opensnitch.rules
+    }; # ..services.opensnitch
+
   }; # ..services
 
   # Integrations
