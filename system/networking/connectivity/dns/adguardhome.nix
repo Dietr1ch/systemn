@@ -60,14 +60,16 @@ in
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       rules = builtins.mapAttrs mkList {
         "0-ALLOW-adguardhome-dnscrypt_proxy-DNS" = [
-          (match.user known.user.adguardhome)
+          # NOTE: Adguardhome uses DynamicUser=true
+          # (match.user known.user.adguardhome)
           (match.bin "${pkgs.adguardhome}/bin/AdGuardHome")
           (match.ip "127.0.0.56")
           (match.port known.port.dns)
           (match.protocol known.protocol.udp)
         ];
         "0-ALLOW-adguardhome-HTTPS" = [
-          (match.user known.user.adguardhome)
+          # NOTE: Adguardhome uses DynamicUser=true
+          # (match.user known.user.adguardhome)
           (match.bin "${pkgs.adguardhome}/bin/AdGuardHome")
           (match.port known.port.https)
           (match.protocol known.protocol.tcp)
