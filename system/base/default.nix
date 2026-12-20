@@ -2,12 +2,12 @@
 
 {
   imports = [
+    ./editor
     ./vcs
 
     ./identity.nix
 
     ./crashes.nix
-    ./editor.nix
     ./groups.nix
     ./hacks.nix
     ./hardware_information.nix

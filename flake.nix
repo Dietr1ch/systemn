@@ -44,6 +44,8 @@
           system = import ./system;
 
           system-base = import ./system/base;
+          system-base-editor-emacs = import ./system/base/editor/emacs.nix;
+          system-base-editor-emacs_service = import ./system/base/editor/emacs_service.nix;
           system-base-hardware_information = import ./system/base/hardware_information.nix;
           system-base-watchdog = import ./system/base/watchdog.nix;
           system-base-vcs-clients-forgejo = import ./system/base/vcs/clients/forgejo.nix;
