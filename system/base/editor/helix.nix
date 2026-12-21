@@ -4,7 +4,8 @@
   environment = {
     systemPackages = with pkgs; [
       steelix
-      steel-language-server
+      # steel
+      # steel-language-server
     ]; # ..environment.systemPackages
   }; # ..environment
 }
