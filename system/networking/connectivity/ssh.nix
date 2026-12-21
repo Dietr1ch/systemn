@@ -46,10 +46,12 @@ in
 
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.openssh
+    # /etc/systemd/system/sshd.service
     openssh = {
       enable = true;
 
-      startWhenNeeded = true;
+      # TODO: Make lazy once switch-to-configuration-ng handles switcher properly.
+      # startWhenNeeded = true;
 
       # https://search.nixos.org/options?channel=unstable&query=services.openssh.settings
       # /etc/ssh/sshd_config
