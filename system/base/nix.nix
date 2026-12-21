@@ -46,6 +46,7 @@ in
       ];
 
       # Storage
+      # https://wiki.nixos.org/wiki/Storage_optimization
       # https://nix.dev/manual/nix/2.35/command-ref/conf-file.html#conf-auto-optimise-store
       auto-optimise-store = lib.mkDefault false;
       # https://nix.dev/manual/nix/2.35/command-ref/conf-file.html#conf-preallocate-contents
@@ -87,10 +88,16 @@ in
       download-buffer-size = lib.mkDefault (64 * 1024 * 1024); # 64 MiB
     }; # ..nix.settings
 
+    # https://search.nixos.org/options?channel=unstable&query=nix.gc
     gc = {
       automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
+
+      persistent = true;
+
+      dates = [ "14:00" ];
+      randomizedDelaySec = "1h";
+
+      options = "--delete-older-than 7d";
     }; # ..nix.gc
   }; # ..nix
 
