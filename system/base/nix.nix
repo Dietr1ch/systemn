@@ -149,4 +149,11 @@ in
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
   }; # .services
+
+  environment = {
+    systemPackages = with pkgs; [
+      # Environment setup
+      devenv
+    ]; # ..environment.systemPackages
+  }; # ..environment
 }
