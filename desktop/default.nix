@@ -12,6 +12,7 @@
 
   environment = {
     systemPackages = with pkgs; [
+      home-manager
       xdg-ninja
       xdg-user-dirs
     ];
