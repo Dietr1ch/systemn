@@ -3,6 +3,7 @@
 {
   imports = [
     ./editor
+    ./tools
     ./vcs
 
     ./identity.nix
@@ -14,7 +15,6 @@
     ./information.nix
     ./logs.nix
     ./nix.nix
-    ./tools.nix
     # TODO ./tracing.nix once it builds
     # ./watchdog.nix
   ];

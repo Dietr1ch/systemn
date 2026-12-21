@@ -47,12 +47,13 @@
           system-base-editor-emacs = import ./system/base/editor/emacs.nix;
           system-base-editor-emacs_service = import ./system/base/editor/emacs_service.nix;
           system-base-hardware_information = import ./system/base/hardware_information.nix;
-          system-base-watchdog = import ./system/base/watchdog.nix;
+          system-base-tools-bpf = import ./system/base/tools/bpf.nix;
           system-base-vcs-clients-forgejo = import ./system/base/vcs/clients/forgejo.nix;
           system-base-vcs-clients-github = import ./system/base/vcs/clients/github.nix;
           system-base-vcs-clients-gitlab = import ./system/base/vcs/clients/gitlab.nix;
           system-base-vcs-jj = import ./system/base/vcs/jj.nix;
           system-base-vcs-mergiraf = import ./system/base/vcs/mergiraf.nix;
+          system-base-watchdog = import ./system/base/watchdog.nix;
 
           system-boot-efi = import ./system/boot/efi.nix;
           system-boot-silent = import ./system/boot/silent.nix;

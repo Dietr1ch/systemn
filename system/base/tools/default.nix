@@ -71,7 +71,7 @@
         numactl
         tcpdump
         perf
-        bpftrace
+        # bpftrace
         trace-cmd
         nicstat
         ethtool
@@ -80,7 +80,6 @@
         msr-tools
         # More
         ptcpdump
-        bpftools
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [ cpuid ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isAarch64 [ ];
