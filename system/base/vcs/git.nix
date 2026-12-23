@@ -17,6 +17,7 @@
       config = {
         init = {
           defaultBranch = lib.mkDefault "master";
+          defaultObjectFormat = lib.mkDefault "sha256";
         };
         core = {
           whitespace = lib.mkDefault "trailing-space,space-before-tab";
