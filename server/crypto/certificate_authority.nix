@@ -1,0 +1,141 @@
+{ config, lib, ... }:
+
+# https://smallstep.com/docs/step-ca/
+
+# Generating keys (NOTE: This needs step-cli)
+#
+#     sudo STEPPATH=/var/lib/step-ca step ca init \
+#         --name "$HOSTNAME.$DOMAIN CA" \
+#         --dns "$HOSTNAME.$DOMAIN" \
+#         --dns 'localhost' \
+#         --dns '127.0.0.1' \
+#         --address ":8443" \
+#         --provisioner "admin@$DOMAIN" \
+#         --deployment-type 'standalone' \
+#         --password-file /run/keys/step-ca/intermediate.pwd
+#
+#     # Publish your certificate!
+#     sudo cat /var/lib/step-ca/certs/root_ca.crt
+#
+#     sudo chown -R step-ca:step-ca \
+#        /run/keys/step-ca/intermediate.pwd \
+#        /var/lib/step-ca/certs
+#
+#     sudo chmod 700 /var/lib/step-ca/secrets
+#     sudo chmod 600 /var/lib/step-ca/secrets/{intermediate,root}_ca_key
+
+{
+  services = {
+
+    # https://search.nixos.org/options?channel=unstable&query=services.step-ca
+    step-ca = {
+      enable = true;
+
+      address = "0.0.0.0";
+      port = 8443;
+
+      openFirewall = true;
+
+      intermediatePasswordFile = "/run/keys/step-ca/intermediate.pwd";
+
+      settings = {
+        dnsNames = lib.optionals (config.networking.domain != "local") [
+          # $HOSTNAME.$DOMAIN
+          "${config.networking.hostName}.${config.networking.domain}"
+        ];
+
+        # Root certificate and intermediate certificate/key paths
+        root = "/var/lib/step-ca/certs/root_ca.crt";
+        crt = "/var/lib/step-ca/certs/intermediate_ca.crt";
+        key = "/var/lib/step-ca/secrets/intermediate_ca_key";
+
+        db = {
+          type = "badgerv2";
+          dataSource = "/var/lib/step-ca/db";
+        };
+
+        authority = {
+          provisioners = [
+            {
+              name = "ACME"; # Directory URL: "https://${config.networking.hostName}.${config.networking.domain}:8443/acme/ACME/directory"
+              type = "ACME";
+            }
+          ];
+        };
+      }; # ..services.step-ca.settings
+    }; # ..services.step-ca
+
+  }; # ..services
+
+  security = {
+    acme = {
+      acceptTerms = true;
+
+      defaults = {
+        email = "admin@${config.networking.domain}";
+      };
+
+      certs = {
+        # "$HOSTNAME.$DOMAIN"
+        "${config.networking.hostName}.${config.networking.domain}" = {
+          # NOTE: Bypass web server and connect to step-ca directly
+          server =
+            let
+              _host = config.networking.hostName;
+              _domain = config.networking.domain;
+              fq = "${_host}.${_domain}";
+              port = config.services.step-ca.port;
+
+              provisionerName = "ACME";
+            in
+            "https://${fq}:${toString port}/acme/${provisionerName}/directory";
+
+          webroot = "/var/lib/acme/.challenges";
+          group = "nginx";
+        };
+      };
+
+    }; # ..security.acme
+  }; # ..security
+
+  systemd = {
+    services = {
+      # "acme-order-renew-$HOSTNAME.$DOMAIN"
+      "acme-order-renew-${config.networking.hostName}.${config.networking.domain}" = {
+        # Ensure ACME renewal starts after step-ca
+        after = [ "step-ca.service" ];
+        requires = [ "step-ca.service" ];
+      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
+    }; # ..systemd.services
+
+    tmpfiles = {
+      rules = [
+        "d /run/keys 0750 root keys"
+        "d /run/keys/step-ca 0750 root keys"
+        # "f /run/keys/step-ca-intermediate.pwd 0600 root root - <YOUR-PASSWORD>"
+      ]; # ..systemd.tmpfiles.rules
+    }; # ..systemd.tmpfiles
+  }; # ..systemd
+
+  # NOTE: `step-cli` is only needed to generate the keys
+  # environment = {
+  #   systemPackages = with pkgs; [
+  #     step-cli
+  #   ]; # ..environment.systemPackages
+  # }; # ..environment
+
+  assertions = [
+    {
+      assertion = config.networking.domain != null;
+      message = "'networking.domain' must be set.";
+    }
+    {
+      assertion = config.networking.domain != "";
+      message = "'networking.domain' must be to a non-empty string.";
+    }
+    {
+      assertion = config.networking.domain != "local";
+      message = "'networking.domain' must be set to a value other than 'local'";
+    }
+  ];
+}

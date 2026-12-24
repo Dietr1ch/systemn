@@ -1,0 +1,56 @@
+{ config, ... }:
+
+# https://nixos.wiki/wiki/ACME
+{
+  security = {
+    # https://search.nixos.org/options?channel=unstable&query=security.acme
+    acme = {
+      acceptTerms = true;
+
+      defaults = {
+        email = "admin@${config.networking.domain}";
+
+        # TODO: Expose as option
+        # server =
+        #   let
+        #     ca_host = "??";
+        #     _domain = config.networking.domain;
+        #     fq = "${ca_host}.${_domain}";
+        #     port = ??;
+        #
+        #     provisionerName = "ACME";
+        #   in
+        #   "https://${fq}:${port}/acme/${provisionerName}/directory";
+      };
+
+      certs = {
+        # "$HOSTNAME.$DOMAIN"
+        "${config.networking.hostName}.${config.networking.domain}" = {
+          # server = "https://CERTAUTH.DOMAIN:8443/acme/ACME/directory";
+
+          webroot = "/var/lib/acme/.challenges";
+          group = "nginx";
+        }; # ..security.acme.certs."$HOSTNAME.$DOMAIN"
+      }; # ..security.acme.certs
+    }; # ..security.acme
+
+    # pki = {
+    #   certificateFiles = [
+    #     # TODO: Populate
+    #     ./secrets/certs/$MACHINE.crt # File tracked in /etc/nixos/
+    #   ];
+    # }; # ..security.pki
+  }; # ..security
+
+  services = {
+    nginx = {
+      virtualHosts = {
+        # "$HOSTNAME.$DOMAIN"
+        "${config.networking.hostName}.${config.networking.domain}" = {
+          enableACME = true;
+          forceSSL = true;
+        }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
+      }; # ..services.nginx.virtualHosts
+    }; # ..services.nginx
+  }; # ..services
+}

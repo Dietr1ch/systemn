@@ -145,7 +145,8 @@
           # Server
           # ------
           server-aria2 = import ./server/aria2.nix;
-          server-certificates = import ./server/certificates.nix;
+          server-crypto-certificate_authority = import ./server/crypto/certificate_authority.nix;
+          server-crypto-certificate_renewal = import ./server/crypto/certificate_renewal.nix;
           server-database-postgres = import ./server/database/postgres.nix;
           server-file_sharing-ipfs = import ./server/file_sharing/ipfs.nix;
           server-file_sharing-nfs = import ./server/file_sharing/nfs.nix;
