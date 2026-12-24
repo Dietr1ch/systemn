@@ -122,5 +122,10 @@
         mode = "0444";
       };
     }; # ..environment.etc
+
+    systemPackages = with pkgs; [
+      forgejo-cli
+      forgejo-mcp
+    ];
   };
 }
