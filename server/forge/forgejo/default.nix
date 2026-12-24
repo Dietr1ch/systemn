@@ -18,7 +18,7 @@
           # DOMAIN = "forgejo.${config.networking.hostName}.${config.networking.domain}"
           # http://localhost:9999/
           HTTP_PORT = 9999;
-          SSH_PORT = lib.head config.services.openssh.ports;
+          # SSH_PORT = lib.head config.services.openssh.ports;
 
           ROOT_URL = "http://forgejo.${config.networking.hostName}.${config.networking.domain}";
         };

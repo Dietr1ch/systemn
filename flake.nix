@@ -150,7 +150,11 @@
           server-file_sharing-ipfs = import ./server/file_sharing/ipfs.nix;
           server-file_sharing-nfs = import ./server/file_sharing/nfs.nix;
           server-file_sharing-samba = import ./server/file_sharing/samba.nix;
-          server-forgejo = import ./server/forgejo.nix;
+          # TODO: Migrate to server-forgejo -> server-forge-forgejo + server-forge-forgejo-ssh-custom
+          server-forgejo = import ./server/forge/forgejo/default.nix;
+          server-forge-forgejo = import ./server/forge/forgejo/default.nix;
+          server-forge-forgejo-ssh-custom = import ./server/forge/forgejo/ssh-custom.nix;
+          server-forge-forgejo-ssh-system = import ./server/forge/forgejo/ssh-system.nix;
           server-grafana = import ./server/grafana.nix;
           server-media = import ./server/media;
           server-media-bazarr = import ./server/media/bazarr.nix;
