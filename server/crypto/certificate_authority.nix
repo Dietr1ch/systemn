@@ -81,14 +81,10 @@
           # NOTE: Bypass web server and connect to step-ca directly
           server =
             let
-              _host = config.networking.hostName;
-              _domain = config.networking.domain;
-              fq = "${_host}.${_domain}";
               port = config.services.step-ca.port;
-
               provisionerName = "ACME";
             in
-            "https://${fq}:${toString port}/acme/${provisionerName}/directory";
+            "https://localhost:${toString port}/acme/${provisionerName}/directory";
 
           webroot = "/var/lib/acme/.challenges";
           group = "nginx";
