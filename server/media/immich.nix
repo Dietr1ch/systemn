@@ -78,8 +78,9 @@
               "immich.${config.networking.hostName}.local"
             ];
 
-          # enableACME = true;
+          enableACME = config.security.acme.acceptTerms;
           # forceSSL = true;
+
           locations = {
             "/" = {
               proxyPass = "http://localhost:${toString config.services.immich.port}";
@@ -176,6 +177,16 @@
       ];
     }; # ..networking.hosts
   }; # ..networking
+
+  systemd = {
+    services = {
+      # "acme-order-renew-immich.$HOSTNAME.$DOMAIN"
+      "acme-order-renew-immich.${config.networking.hostName}.${config.networking.domain}" = {
+        after = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
+        requires = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
+      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
+    }; # ..systemd.services
+  }; # ..systemd
 
   assertions = [
     {

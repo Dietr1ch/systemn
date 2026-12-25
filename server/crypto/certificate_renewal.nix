@@ -48,7 +48,7 @@
         # "$HOSTNAME.$DOMAIN"
         "${config.networking.hostName}.${config.networking.domain}" = {
           enableACME = true;
-          forceSSL = true;
+          # forceSSL = true;
         }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx

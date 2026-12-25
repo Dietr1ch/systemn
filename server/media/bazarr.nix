@@ -19,8 +19,9 @@
               "bazarr.${config.networking.hostName}.local"
             ];
 
-          # enableACME = true;
+          enableACME = config.security.acme.acceptTerms;
           # forceSSL = true;
+
           locations = {
             "/" = {
               proxyPass = "http://localhost:${toString config.services.bazarr.settings.general.port}";
