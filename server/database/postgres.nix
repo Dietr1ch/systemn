@@ -16,9 +16,7 @@
 
       enableJIT = true;
 
-      ensureDatabases = [
-        "scratch"
-      ];
+      ensureDatabases = [ "scratch" ];
 
       authentication = lib.mkOverride 10 ''
         #type database dbUser authMethod
@@ -73,11 +71,7 @@
         {
           job_name = "self-postgres";
           static_configs = [
-            {
-              targets = [
-                "127.0.0.1:${toString config.services.prometheus.exporters.postgres.port}"
-              ];
-            }
+            { targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.postgres.port}" ]; }
           ];
         }
       ];
