@@ -130,6 +130,8 @@
   #   ]; # ..environment.systemPackages
   # }; # ..environment
 
+  programs.rust-motd.settings.service_status."step-ca" = "step-ca";
+
   assertions = [
     {
       assertion = config.networking.domain != null;
