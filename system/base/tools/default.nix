@@ -31,9 +31,10 @@
         bat
         eza
         fish
+        gnumake
         helix
-        just
         jq
+        just
         starship
         yazi
         zellij
