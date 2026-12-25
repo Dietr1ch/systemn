@@ -7,6 +7,7 @@
 #     sudo STEPPATH=/var/lib/step-ca step ca init \
 #         --name "$HOSTNAME.$DOMAIN CA" \
 #         --dns "$HOSTNAME.$DOMAIN" \
+#         --dns "$HOSTNAME.local" \
 #         --dns 'localhost' \
 #         --dns '127.0.0.1' \
 #         --address ":8443" \
@@ -99,6 +100,12 @@
 
   systemd = {
     services = {
+      step-ca = {
+        unitConfig = {
+          RequiresMountsFor = [ "/run/keys/step-ca" ];
+        };
+      }; # ..systemd.services.step-ca
+
       # "acme-order-renew-$HOSTNAME.$DOMAIN"
       "acme-order-renew-${config.networking.hostName}.${config.networking.domain}" = {
         # Ensure ACME renewal starts after step-ca
