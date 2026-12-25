@@ -82,7 +82,7 @@
   environment = {
     systemPackages = with pkgs; [
       pgsql-tools
-      prqlc
+      # prqlc
       sql-formatter
     ]; # ..environment.systemPackages
   }; # ..environment
