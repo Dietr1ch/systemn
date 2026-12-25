@@ -10,7 +10,7 @@
 #         --dns 'localhost' \
 #         --dns '127.0.0.1' \
 #         --address ":8443" \
-#         --provisioner "admin@$DOMAIN" \
+#         --provisioner "your.address@example.com" \
 #         --deployment-type 'standalone' \
 #         --password-file /run/keys/step-ca/intermediate.pwd
 #
@@ -23,7 +23,6 @@
 #
 #     sudo chmod 700 /var/lib/step-ca/secrets
 #     sudo chmod 600 /var/lib/step-ca/secrets/{intermediate,root}_ca_key
-
 {
   services = {
 
@@ -71,9 +70,9 @@
     acme = {
       acceptTerms = true;
 
-      defaults = {
-        email = "admin@${config.networking.domain}";
-      };
+      # defaults = {
+      #   email = "your.address@example.com";
+      # };
 
       certs = {
         # "$HOSTNAME.$DOMAIN"
