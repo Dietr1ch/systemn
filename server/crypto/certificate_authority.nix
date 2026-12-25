@@ -38,10 +38,17 @@
 
       intermediatePasswordFile = "/run/keys/step-ca/intermediate.pwd";
 
+      # https://smallstep.com/docs/step-ca/configuration
       settings = {
-        dnsNames = lib.optionals (config.networking.domain != "local") [
-          # $HOSTNAME.$DOMAIN
-          "${config.networking.hostName}.${config.networking.domain}"
+        # DNS names for the CA server
+        dnsNames = [
+          "${config.networking.hostName}.local" # $HOSTNAME.local
+          "localhost"
+          "127.0.0.1"
+          "::1"
+        ]
+        ++ lib.optionals (config.networking.domain != "local") [
+          "${config.networking.hostName}.${config.networking.domain}" # $HOSTNAME.$DOMAIN
         ];
 
         # Root certificate and intermediate certificate/key paths
