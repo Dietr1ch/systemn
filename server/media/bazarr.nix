@@ -69,4 +69,14 @@
       ];
     }; # ..networking.hosts
   }; # ..networking
+
+  systemd = {
+    services = {
+      # "acme-order-renew-bazarr.$HOSTNAME.$DOMAIN"
+      "acme-order-renew-bazarr.${config.networking.hostName}.${config.networking.domain}" = {
+        after = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
+        requires = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
+      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
+    }; # ..systemd.services
+  }; # ..systemd
 }
