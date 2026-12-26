@@ -22,9 +22,6 @@
 
         # $HOSTNAME.$DOMAIN
         "${config.networking.hostName}.${config.networking.domain}" = {
-          # addSSL = true;
-          # enableACME = true;
-
           default = true;
 
           serverAliases =
@@ -64,15 +61,6 @@
       }; # ..services.prometheus.exporters
     }; # ..services.prometheus
   }; # ..services
-
-  # https://nixos.wiki/wiki/ACME
-  security = {
-    acme = {
-      # acceptTerms = true;
-      # defaults = {
-      # };
-    }; # ..security.acme
-  }; # ..security
 
   programs.rust-motd.settings.service_status."nginx" = "nginx";
 
