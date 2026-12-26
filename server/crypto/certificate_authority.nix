@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 # https://smallstep.com/docs/step-ca/
 
@@ -139,12 +144,12 @@
       }; # ..systemd.tmpfiles
     }; # ..systemd
 
-    # NOTE: `step-cli` is only needed to generate the keys
-    # environment = {
-    #   systemPackages = with pkgs; [
-    #     step-cli
-    #   ]; # ..environment.systemPackages
-    # }; # ..environment
+    environment = {
+      systemPackages = with pkgs; [
+        # step-ca
+        step-cli
+      ]; # ..environment.systemPackages
+    }; # ..environment
 
     programs.rust-motd.settings.service_status."step-ca" = "step-ca";
 
