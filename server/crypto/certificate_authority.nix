@@ -133,10 +133,19 @@
           # "$HOSTNAME.$DOMAIN"
           "${config.networking.hostName}.${config.networking.domain}" = {
             enableACME = true;
+
+            locations = {
+              "/.well-known/acme-challenge" = {
+                root =
+                  config.security.acme.certs."${config.networking.hostName}.${config.networking.domain}".webroot;
+              };
+            };
           }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
         }; # ..services.nginx.virtualHosts
       }; # ..services.nginx
     }; # ..services
+
+    users.users.nginx.extraGroups = [ "acme" ];
 
     security = {
       acme = {
@@ -165,8 +174,8 @@
 
             webroot = "/var/lib/acme/.challenges";
             group = "nginx";
-          };
-        };
+          }; # ..security.acme.certs."$HOSTNAME.$DOMAIN"
+        }; # ..security.acme.certs
 
       }; # ..security.acme
     }; # ..security
