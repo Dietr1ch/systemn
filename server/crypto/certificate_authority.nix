@@ -133,6 +133,7 @@
           # "$HOSTNAME.$DOMAIN"
           "${config.networking.hostName}.${config.networking.domain}" = {
             enableACME = true;
+            addSSL = true;
 
             locations = {
               "/.well-known/acme-challenge" = {
