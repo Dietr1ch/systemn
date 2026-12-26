@@ -20,12 +20,14 @@
 
       authentication = lib.mkOverride 10 ''
         #type database dbUser authMethod
-        local all      all    trust
+        local all      all    peer map=superuser_map
       '';
       identMap = ''
         # ArbitraryMapName systemUser dbUser
         superuser_map      root       postgres
         superuser_map      postgres   postgres
+        # Prometheus postgres exporter connects locally as the postgres role.
+        superuser_map      postgres-exporter postgres
 
         # Let other names login as themselves
         superuser_map      /^(.*)$    \1
