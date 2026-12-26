@@ -128,15 +128,29 @@
         }; # ..services.step-ca.settings
       }; # ..services.step-ca
 
+      nginx = {
+        virtualHosts = {
+          # "$HOSTNAME.$DOMAIN"
+          "${config.networking.hostName}.${config.networking.domain}" = {
+            enableACME = true;
+          }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
+        }; # ..services.nginx.virtualHosts
+      }; # ..services.nginx
     }; # ..services
 
     security = {
       acme = {
         acceptTerms = true;
 
-        # defaults = {
-        #   email = "your.address@example.com";
-        # };
+        defaults = {
+          # email = "your.address@example.com";
+          server =
+            let
+              port = config.services.step-ca.port;
+              provisionerName = "ACME";
+            in
+            "https://localhost:${toString port}/acme/${provisionerName}/directory";
+        };
 
         certs = {
           # "$HOSTNAME.$DOMAIN"
