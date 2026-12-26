@@ -24,6 +24,11 @@ in
       nix-path = [ "nixpkgs=${pkgs.path}" ];
 
       # Config
+      allowed-users = [
+        "@wheel"
+        "@users"
+      ];
+
       # https://nix.dev/manual/nix/2.35/command-ref/conf-file.html#conf-use-xdg-base-directories
       use-xdg-base-directories = true;
 
