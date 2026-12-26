@@ -56,7 +56,13 @@
         intermediatePasswordFile = "/run/keys/step-ca/intermediate.pwd";
 
         # https://smallstep.com/docs/step-ca/configuration
+        # NOTE: Based on /var/lib/step-ca/config/ca.json
         settings = {
+          federatedRoots = null;
+
+          address = ":${config.services.step-ca.port}";
+          insecureAddress = "";
+
           # DNS names for the CA server
           dnsNames = [
             "${config.networking.hostName}.local" # $HOSTNAME.local
@@ -77,6 +83,21 @@
           db = {
             type = "badgerv2";
             dataSource = "/var/lib/step-ca/db";
+            # badgerFileLoadingMode = "";
+            badger.dir = "/var/lib/step-ca/db";
+          };
+          logger = {
+            format = "text";
+          };
+
+          tls = {
+            cipherSuites = [
+              "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+              "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+            ];
+            minVersion = 1.3; # NOTE: Bumped from 1.2
+            maxVersion = 1.3;
+            renegotiation = false;
           };
 
           authority = {
@@ -85,6 +106,21 @@
                 name = "ACME"; # Directory URL: "https://${config.networking.hostName}.${config.networking.domain}:8443/acme/ACME/directory"
                 type = "ACME";
               }
+              # {
+              #   "type" = "JWK";
+              #   "name" = "your.address@example.com";
+              #   "key" = {
+              #     "use" = "sig";
+              #     "kty" = "EC";
+              #     "kid" = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+              #     "crv" = "P-256";
+              #     "alg" = "ES256";
+              #     "x" = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+              #     "y" = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC";
+              #   };
+              #   "encryptedKey" =
+              #     "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD";
+              # }
             ];
           };
         }; # ..services.step-ca.settings
