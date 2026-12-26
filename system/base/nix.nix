@@ -166,6 +166,15 @@ in
     systemPackages = with pkgs; [
       # Environment setup
       devenv
+
+      # NixOS build dependencies (avoid downloading them on each build)
+      makeBinaryWrapper
+      gnumake
+      python314Packages.flake8
+      python314Packages.mccabe
+      python314Packages.pglast
+      python314Packages.pycodestyle
+      python314Packages.pyflakes
     ]; # ..environment.systemPackages
   }; # ..environment
 }
