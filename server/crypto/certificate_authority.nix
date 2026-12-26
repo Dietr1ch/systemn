@@ -129,18 +129,14 @@
       }; # ..services.step-ca
 
       nginx = {
+        # https://search.nixos.org/options?channel=unstable&query=services.nginx.virtualHosts.%3Cname%3E
         virtualHosts = {
           # "$HOSTNAME.$DOMAIN"
           "${config.networking.hostName}.${config.networking.domain}" = {
             enableACME = true;
             addSSL = true;
 
-            locations = {
-              "/.well-known/acme-challenge" = {
-                root =
-                  config.security.acme.certs."${config.networking.hostName}.${config.networking.domain}".webroot;
-              };
-            };
+            acmeRoot = "/var/lib/acme/.challenges";
           }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
         }; # ..services.nginx.virtualHosts
       }; # ..services.nginx
