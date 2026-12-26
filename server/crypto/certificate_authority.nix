@@ -60,7 +60,7 @@
         settings = {
           federatedRoots = null;
 
-          address = ":${config.services.step-ca.port}";
+          address = ":${toString config.services.step-ca.port}";
           insecureAddress = "";
 
           # DNS names for the CA server
