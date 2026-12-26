@@ -11,7 +11,7 @@
       recommendedOptimisation = true;
       # Connection
       recommendedProxySettings = true;
-      # recommendedTlsSettings = true;
+      recommendedTlsSettings = true;
 
       # Compression
       recommendedGzipSettings = true;
