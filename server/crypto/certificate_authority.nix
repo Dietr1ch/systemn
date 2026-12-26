@@ -64,16 +64,18 @@
           insecureAddress = "";
 
           # DNS names for the CA server
-          dnsNames = [
-            "${config.networking.hostName}.local" # $HOSTNAME.local
-            "localhost"
-            "127.0.0.1"
-            "::1"
-          ]
-          ++ lib.optionals (config.networking.domain != "local") [
-            "${config.networking.hostName}.${config.networking.domain}" # $HOSTNAME.$DOMAIN
-          ]
-          ++ config.services.step-ca.extraDnsNames;
+          dnsNames =
+            lib.optionals (config.networking.domain != "local") [
+              "${config.networking.hostName}.${config.networking.domain}" # $HOSTNAME.$DOMAIN
+            ]
+            ++ config.services.step-ca.extraDnsNames
+            ++ [
+              # Local names
+              "${config.networking.hostName}.local" # $HOSTNAME.local
+              "localhost"
+              "127.0.0.1"
+              "::1"
+            ];
 
           # Root certificate and intermediate certificate/key paths
           root = "/var/lib/step-ca/certs/root_ca.crt";
