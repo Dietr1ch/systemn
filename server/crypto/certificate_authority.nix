@@ -173,6 +173,18 @@
               in
               "https://localhost:${toString port}/acme/${provisionerName}/directory";
 
+            extraDomainNames =
+              config.services.step-ca.extraDnsNames
+              ++ lib.optionals (config.networking.domain != "local") [
+                # $HOSTNAME.local
+                "${config.networking.hostName}.local"
+              ]
+              ++ [
+                "localhost"
+                "127.0.0.1"
+                "::1"
+              ];
+
             webroot = "/var/lib/acme/.challenges";
             group = "nginx";
           }; # ..security.acme.certs."$HOSTNAME.$DOMAIN"
