@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -82,12 +84,7 @@ in
       virtualHosts = {
         # immich.$HOSTNAME.$DOMAIN
         "immich.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # immich.$HOSTNAME.local
-              "immich.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "immich";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -186,14 +183,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # immich.$HOSTNAME.$DOMAIN
-        "immich.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # immich.$HOSTNAME.local
-        "immich.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "immich";
     }; # ..networking.hosts
   }; # ..networking
 

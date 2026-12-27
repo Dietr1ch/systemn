@@ -68,18 +68,12 @@ in
           insecureAddress = "";
 
           # DNS names for the CA server
-          dnsNames =
-            lib.optionals (config.networking.domain != "local") [
-              "${config.networking.hostName}.${config.networking.domain}" # $HOSTNAME.$DOMAIN
-            ]
-            ++ config.services.step-ca.extraDnsNames
-            ++ [
-              # Local names
-              "${config.networking.hostName}.local" # $HOSTNAME.local
-              "localhost"
-              "127.0.0.1"
-              "::1"
-            ];
+          dnsNames = helpers.hostNames ++ [
+            # Local names
+            "localhost"
+            "127.0.0.1"
+            "::1"
+          ];
 
           # Root certificate and intermediate certificate/key paths
           root = "/var/lib/step-ca/certs/root_ca.crt";
@@ -173,17 +167,11 @@ in
               in
               "https://localhost:${toString port}/acme/${provisionerName}/directory";
 
-            extraDomainNames =
-              config.services.step-ca.extraDnsNames
-              ++ lib.optionals (config.networking.domain != "local") [
-                # $HOSTNAME.local
-                "${config.networking.hostName}.local"
-              ]
-              ++ [
-                "localhost"
-                "127.0.0.1"
-                "::1"
-              ];
+            extraDomainNames = helpers.hostAliases ++ [
+              "localhost"
+              "127.0.0.1"
+              "::1"
+            ];
 
             webroot = helpers.hostCertificateWebroot;
             group = "nginx";

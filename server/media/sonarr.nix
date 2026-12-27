@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -24,12 +26,7 @@ in
 
         # sonarr.$HOSTNAME.$DOMAIN
         "sonarr.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # sonarr.$HOSTNAME.local
-              "sonarr.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "sonarr";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -85,14 +82,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # sonarr.$HOSTNAME.$DOMAIN
-        "sonarr.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # sonarr.$HOSTNAME.local
-        "sonarr.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "sonarr";
     }; # ..networking.hosts
   }; # ..networking
 }

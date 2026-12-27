@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -88,12 +90,7 @@ in
       virtualHosts = {
         # forgejo.$HOSTNAME.$DOMAIN
         "forgejo.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # forgejo.$HOSTNAME.local
-              "forgejo.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "forgejo";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -143,14 +140,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # forgejo.$HOSTNAME.$DOMAIN
-        "forgejo.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # forgejo.$HOSTNAME.local
-        "forgejo.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "forgejo";
     }; # ..networking.hosts
   }; # ..networking
 }

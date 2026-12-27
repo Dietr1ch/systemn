@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -23,12 +25,7 @@ in
 
         # bazarr.$HOSTNAME.$DOMAIN
         "bazarr.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # bazarr.$HOSTNAME.local
-              "bazarr.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "bazarr";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -78,14 +75,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # bazarr.$HOSTNAME.$DOMAIN
-        "bazarr.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # bazarr.$HOSTNAME.local
-        "bazarr.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "bazarr";
     }; # ..networking.hosts
   }; # ..networking
 }

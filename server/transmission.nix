@@ -12,7 +12,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -40,12 +42,7 @@ in
       virtualHosts = {
         # transmission.$HOSTNAME.$DOMAIN
         "transmission.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # transmission.$HOSTNAME.local
-              "transmission.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "transmission";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -102,14 +99,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # transmission.$HOSTNAME.$DOMAIN
-        "transmission.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # transmission.$HOSTNAME.local
-        "transmission.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "transmission";
     }; # ..networking.hosts
   }; # ..networking
 }

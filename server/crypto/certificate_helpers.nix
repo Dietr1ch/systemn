@@ -13,6 +13,17 @@ let
 
   extraDnsNames = config.services.step-ca.extraDnsNames or [ ];
 
+  hostNames = [
+    hostCertificateName
+  ]
+  ++ extraDnsNames
+  ++ lib.optionals (domain != "local") [
+    # "$HOSTNAME.local"
+    "${hostName}.local"
+  ];
+
+  hostAliases = builtins.filter (name: name != hostCertificateName) hostNames;
+
   # certificate_authority.nix enables the self-hosted step-ca;
   # certificate_renewal.nix uses public ACME (Let's Encrypt).
   hostCertificateSelfSigned = config.services.step-ca.enable;
@@ -26,17 +37,9 @@ let
     config.security.acme.acceptTerms && !hostCertificateSelfSigned
   ) true;
 
-  mkSubDomainNames =
-    subdomain:
-    [
-      # "$SERVICE.$HOSTNAME.$DOMAIN"
-      "${subdomain}.${hostName}.${domain}"
-    ]
-    ++ (map (name: "${subdomain}.${name}") extraDnsNames)
-    ++ lib.optionals (domain != "local") [
-      # "$SERVICE.$HOSTNAME.local"
-      "${subdomain}.${hostName}.local"
-    ];
+  mkSubDomainNames = subdomain: map (name: "${subdomain}.${name}") hostNames;
+
+  mkSubDomainAliases = subdomain: map (name: "${subdomain}.${name}") hostAliases;
 in
 {
   inherit
@@ -45,6 +48,9 @@ in
     hostCertificateSelfSigned
     hostCertificateAddSSL
     hostCertificateForceSSL
+    hostNames
+    hostAliases
+    mkSubDomainAliases
     mkSubDomainNames
     ;
 

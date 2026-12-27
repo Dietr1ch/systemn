@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -23,12 +25,7 @@ in
 
         # seerr.$HOSTNAME.$DOMAIN
         "seerr.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # seerr.$HOSTNAME.local
-              "seerr.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "seerr";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -70,14 +67,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # seerr.$HOSTNAME.$DOMAIN
-        "seerr.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # seerr.$HOSTNAME.local
-        "seerr.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "seerr";
     }; # ..networking.hosts
   }; # ..networking
 }

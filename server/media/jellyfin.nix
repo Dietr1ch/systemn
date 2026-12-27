@@ -12,7 +12,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -30,12 +32,7 @@ in
       virtualHosts = {
         # jellyfin.$HOSTNAME.$DOMAIN
         "jellyfin.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # jellyfin.$HOSTNAME.local
-              "jellyfin.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "jellyfin";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -100,14 +97,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # jellyfin.$HOSTNAME.$DOMAIN
-        "jellyfin.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # jellyfin.$HOSTNAME.local
-        "jellyfin.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "jellyfin";
     }; # ..networking.hosts
   }; # ..networking
 }

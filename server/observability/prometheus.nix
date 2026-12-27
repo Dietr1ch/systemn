@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -41,12 +43,7 @@ in
 
         # prometheus.$HOSTNAME.$DOMAIN
         "prometheus.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # prometheus.$HOSTNAME.local
-              "prometheus.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "prometheus";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -88,8 +85,8 @@ in
   programs.rust-motd.settings.service_status."prometheus" = "prometheus";
 
   networking = {
-    extraHosts = ''
-      127.0.0.1 prometheus.${config.networking.hostName}.${config.networking.domain}
-    '';
+    hosts = {
+      "127.0.0.1" = mkSubDomainNames "prometheus";
+    }; # ..networking.hosts
   }; # ..networking
 }

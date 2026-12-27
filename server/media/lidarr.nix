@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -24,12 +26,7 @@ in
 
         # lidarr.$HOSTNAME.$DOMAIN
         "lidarr.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # lidarr.$HOSTNAME.local
-              "lidarr.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "lidarr";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -85,14 +82,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # lidarr.$HOSTNAME.$DOMAIN
-        "lidarr.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # lidarr.$HOSTNAME.local
-        "lidarr.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "lidarr";
     }; # ..networking.hosts
   }; # ..networking
 }

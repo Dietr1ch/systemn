@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -45,12 +47,7 @@ in
 
         # grafana.$HOSTNAME.$DOMAIN
         "grafana.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # grafana.$HOSTNAME.local
-              "grafana.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "grafana";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -93,14 +90,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # grafana.$HOSTNAME.$DOMAIN
-        "grafana.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # grafana.$HOSTNAME.local
-        "grafana.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "grafana";
     }; # ..networking.hosts
   }; # ..networking
 }

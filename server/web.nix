@@ -1,5 +1,9 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ./crypto/certificate_helpers.nix { inherit config lib; };
+in
+
 {
   # https://nixos.wiki/wiki/Nginx
   services = {
@@ -24,10 +28,7 @@
         "${config.networking.hostName}.${config.networking.domain}" = {
           default = true;
 
-          serverAliases = lib.optionals (config.networking.domain != "local") [
-            # $HOSTNAME.local
-            "${config.networking.hostName}.local"
-          ];
+          serverAliases = certificateHelpers.hostAliases;
 
           # https://search.nixos.org/options?channel=unstable&query=services.nginx.virtualHosts.%3Cname%3E.locations
           # https://nginx.org/en/docs/http/ngx_http_core_module.html#location
@@ -73,14 +74,7 @@
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # $HOSTNAME.$DOMAIN
-        "${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # $HOSTNAME.local
-        "${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = certificateHelpers.hostNames;
     }; # ..networking.hosts
   }; # ..networking
 }

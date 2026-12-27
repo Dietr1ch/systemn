@@ -7,7 +7,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -24,12 +26,7 @@ in
 
         # prowlarr.$HOSTNAME.$DOMAIN
         "prowlarr.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # prowlarr.$HOSTNAME.local
-              "prowlarr.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "prowlarr";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -73,14 +70,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # prowlarr.$HOSTNAME.$DOMAIN
-        "prowlarr.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # prowlarr.$HOSTNAME.local
-        "prowlarr.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "prowlarr";
     }; # ..networking.hosts
   }; # ..networking
 }

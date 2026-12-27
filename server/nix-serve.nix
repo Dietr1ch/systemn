@@ -12,7 +12,9 @@ let
     hostCertificateWebroot
     hostCertificateAddSSL
     hostCertificateForceSSL
+    mkSubDomainAliases
     mkSubDomainCertificate
+    mkSubDomainNames
     ;
 in
 
@@ -46,12 +48,7 @@ in
       virtualHosts = {
         # nix.$HOSTNAME.$DOMAIN
         "nix.${config.networking.hostName}.${config.networking.domain}" = {
-          serverAliases =
-            [ ]
-            ++ lib.optionals (config.networking.domain != "local") [
-              # nix.$HOSTNAME.local
-              "nix.${config.networking.hostName}.local"
-            ];
+          serverAliases = mkSubDomainAliases "nix";
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -93,14 +90,7 @@ in
 
   networking = {
     hosts = {
-      "127.0.0.1" = [
-        # nix.$HOSTNAME.$DOMAIN
-        "nix.${config.networking.hostName}.${config.networking.domain}"
-      ]
-      ++ lib.optionals (config.networking.domain != "local") [
-        # nix.$HOSTNAME.local
-        "nix.${config.networking.hostName}.local"
-      ];
+      "127.0.0.1" = mkSubDomainNames "nix";
     }; # ..networking.hosts
   }; # ..networking
 }
