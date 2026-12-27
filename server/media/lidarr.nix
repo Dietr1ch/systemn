@@ -1,5 +1,14 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    mkSubDomainCertificate
+    ;
+in
+
 # MISSING: https://wiki.nixos.org/wiki/Lidarr
 {
   services = {
@@ -20,7 +29,8 @@
               "lidarr.${config.networking.hostName}.local"
             ];
 
-          enableACME = config.security.acme.acceptTerms;
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
           # forceSSL = true;
 
           locations = {
@@ -47,6 +57,12 @@
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
   }; # ..services
+
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "lidarr");
+    }; # ..security.acme
+  }; # ..security
 
   users = {
     users = {
@@ -76,14 +92,4 @@
       ];
     }; # ..networking.hosts
   }; # ..networking
-
-  systemd = {
-    services = {
-      # "acme-order-renew-lidarr.$HOSTNAME.$DOMAIN"
-      "acme-order-renew-lidarr.${config.networking.hostName}.${config.networking.domain}" = {
-        after = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-        requires = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
-    }; # ..systemd.services
-  }; # ..systemd
 }

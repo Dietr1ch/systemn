@@ -1,5 +1,14 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    mkSubDomainCertificate
+    ;
+in
+
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.seerr
@@ -19,7 +28,8 @@
               "seerr.${config.networking.hostName}.local"
             ];
 
-          enableACME = config.security.acme.acceptTerms;
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
           # forceSSL = true;
 
           locations = {
@@ -47,6 +57,12 @@
     }; # ..services.nginx
   }; # ..services
 
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "seerr");
+    }; # ..security.acme
+  }; # ..security
+
   programs.rust-motd.settings.service_status."seerr" = "seerr";
 
   networking = {
@@ -61,14 +77,4 @@
       ];
     }; # ..networking.hosts
   }; # ..networking
-
-  systemd = {
-    services = {
-      # "acme-order-renew-seerr.$HOSTNAME.$DOMAIN"
-      "acme-order-renew-seerr.${config.networking.hostName}.${config.networking.domain}" = {
-        after = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-        requires = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
-    }; # ..systemd.services
-  }; # ..systemd
 }
