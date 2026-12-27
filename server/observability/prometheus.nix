@@ -1,5 +1,16 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainCertificate
+    ;
+in
+
 # https://wiki.nixos.org/wiki/Prometheus
 # https://xeiaso.net/blog/prometheus-grafana-loki-nixos-2020-11-20/
 {
@@ -37,6 +48,11 @@
               "prometheus.${config.networking.hostName}.local"
             ];
 
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
+
           locations = {
             "/" = {
               proxyPass = "http://localhost:${toString config.services.prometheus.port}";
@@ -62,6 +78,12 @@
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
   }; # ..services
+
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "prometheus");
+    }; # ..security.acme
+  }; # ..security
 
   programs.rust-motd.settings.service_status."prometheus" = "prometheus";
 

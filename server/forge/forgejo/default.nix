@@ -1,5 +1,16 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ../../crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainCertificate
+    ;
+in
+
 # https://wiki.nixos.org/wiki/Forgejo
 
 {
@@ -84,8 +95,11 @@
               "forgejo.${config.networking.hostName}.local"
             ];
 
-          # enableACME = true;
-          # forceSSL = true;
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
+
           locations = {
             "/" = {
               proxyPass =
@@ -118,6 +132,12 @@
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
   }; # ..services
+
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "forgejo");
+    }; # ..security.acme
+  }; # ..security
 
   programs.rust-motd.settings.service_status."forgejo" = "forgejo";
 

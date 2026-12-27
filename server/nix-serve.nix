@@ -5,6 +5,17 @@
   ...
 }:
 
+let
+  certificateHelpers = import ./crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainCertificate
+    ;
+in
+
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=nix-serve
@@ -42,6 +53,11 @@
               "nix.${config.networking.hostName}.local"
             ];
 
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
+
           locations = {
             "/" = {
               proxyPass = "http://127.0.0.1:${toString config.services.nix-serve.port}";
@@ -66,6 +82,12 @@
       };
     }; # ..services.nginx
   }; # ..services
+
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "nix");
+    }; # ..security.acme
+  }; # ..security
 
   programs.rust-motd.settings.service_status."nix-serve" = "nix-serve";
 

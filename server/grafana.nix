@@ -1,5 +1,16 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ./crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainCertificate
+    ;
+in
+
 # https://wiki.nixos.org/wiki/Grafana
 # https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/
 {
@@ -41,6 +52,11 @@
               "grafana.${config.networking.hostName}.local"
             ];
 
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
+
           locations = {
             "/" = {
               proxyPass = "http://localhost:${toString config.services.grafana.settings.server.http_port}";
@@ -66,6 +82,12 @@
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
   }; # ..services
+
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "grafana");
+    }; # ..security.acme
+  }; # ..security
 
   programs.rust-motd.settings.service_status."grafana" = "grafana";
 
