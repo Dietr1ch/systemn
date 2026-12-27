@@ -138,7 +138,7 @@ in
           # "$HOSTNAME.$DOMAIN"
           "${helpers.hostCertificateName}" = {
             enableACME = true;
-            addSSL = true;
+            addSSL = helpers.hostCertificateAddSSL;
 
             acmeRoot = helpers.hostCertificateWebroot;
           }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"

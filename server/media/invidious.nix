@@ -5,6 +5,8 @@ let
   inherit (certificateHelpers)
     hostCertificateName
     hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
     mkSubDomainCertificate
     ;
 in
@@ -40,7 +42,8 @@ in
 
           useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
           acmeRoot = hostCertificateWebroot;
-          # forceSSL = true;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
 
           locations = {
             "/" = {

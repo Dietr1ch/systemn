@@ -13,6 +13,19 @@ let
 
   extraDnsNames = config.services.step-ca.extraDnsNames or [ ];
 
+  # certificate_authority.nix enables the self-hosted step-ca;
+  # certificate_renewal.nix uses public ACME (Let's Encrypt).
+  hostCertificateSelfSigned = config.services.step-ca.enable;
+
+  # forceSSL redirects HTTP to HTTPS, which is awkward with a self-signed
+  # certificate. Self-signed vhosts serve both schemes via addSSL instead.
+  hostCertificateAddSSL = lib.mkIf (
+    config.security.acme.acceptTerms && hostCertificateSelfSigned
+  ) true;
+  hostCertificateForceSSL = lib.mkIf (
+    config.security.acme.acceptTerms && !hostCertificateSelfSigned
+  ) true;
+
   mkSubDomainNames =
     subdomain:
     [
@@ -26,7 +39,14 @@ let
     ];
 in
 {
-  inherit hostCertificateName hostCertificateWebroot mkSubDomainNames;
+  inherit
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateSelfSigned
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainNames
+    ;
 
   # Certificate fragment that adds a service subdomain to the host certificate.
   #

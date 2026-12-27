@@ -1,4 +1,8 @@
-{ config, ... }:
+{ config, lib, ... }:
+
+let
+  helpers = import ./certificate_helpers.nix { inherit config lib; };
+in
 
 # https://nixos.wiki/wiki/ACME
 #
@@ -67,10 +71,10 @@
 
       certs = {
         # "$HOSTNAME.$DOMAIN"
-        "${config.networking.hostName}.${config.networking.domain}" = {
+        "${helpers.hostCertificateName}" = {
           # server = "https://CERTAUTH.DOMAIN:8443/acme/ACME/directory";
 
-          webroot = "/var/lib/acme/.challenges";
+          webroot = helpers.hostCertificateWebroot;
           group = "nginx";
         }; # ..security.acme.certs."$HOSTNAME.$DOMAIN"
       }; # ..security.acme.certs
@@ -88,9 +92,10 @@
     nginx = {
       virtualHosts = {
         # "$HOSTNAME.$DOMAIN"
-        "${config.networking.hostName}.${config.networking.domain}" = {
+        "${helpers.hostCertificateName}" = {
           enableACME = true;
-          # forceSSL = true;
+          acmeRoot = helpers.hostCertificateWebroot;
+          forceSSL = helpers.hostCertificateForceSSL;
         }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
