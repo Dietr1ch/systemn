@@ -17,7 +17,7 @@
       # listenAddress = "0.0.0.0";
       # port = 9090;
 
-      # retentionTime = lib.mkDefault "15d";
+      retentionTime = lib.mkDefault "1d";
 
       # https://search.nixos.org/options?channel=unstable&query=services.prometheus.globalConfig
       globalConfig = {
