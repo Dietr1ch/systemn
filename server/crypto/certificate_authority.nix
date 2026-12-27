@@ -5,6 +5,10 @@
   ...
 }:
 
+let
+  helpers = import ./certificate_helpers.nix { inherit config lib; };
+in
+
 # https://smallstep.com/docs/step-ca/
 
 # Generating keys (NOTE: This needs step-cli)
@@ -132,11 +136,11 @@
         # https://search.nixos.org/options?channel=unstable&query=services.nginx.virtualHosts.%3Cname%3E
         virtualHosts = {
           # "$HOSTNAME.$DOMAIN"
-          "${config.networking.hostName}.${config.networking.domain}" = {
+          "${helpers.hostCertificateName}" = {
             enableACME = true;
-            addSSL = true;
+            addSSL = helpers.hostCertificateAddSSL;
 
-            acmeRoot = "/var/lib/acme/.challenges";
+            acmeRoot = helpers.hostCertificateWebroot;
           }; # ..services.nginx.virtualHosts."$HOSTNAME.$DOMAIN"
         }; # ..services.nginx.virtualHosts
       }; # ..services.nginx
@@ -160,7 +164,7 @@
 
         certs = {
           # "$HOSTNAME.$DOMAIN"
-          "${config.networking.hostName}.${config.networking.domain}" = {
+          "${helpers.hostCertificateName}" = {
             # NOTE: Bypass web server and connect to step-ca directly
             server =
               let
@@ -181,7 +185,7 @@
                 "::1"
               ];
 
-            webroot = "/var/lib/acme/.challenges";
+            webroot = helpers.hostCertificateWebroot;
             group = "nginx";
           }; # ..security.acme.certs."$HOSTNAME.$DOMAIN"
         }; # ..security.acme.certs
@@ -198,7 +202,7 @@
         }; # ..systemd.services.step-ca
 
         # "acme-order-renew-$HOSTNAME.$DOMAIN"
-        "acme-order-renew-${config.networking.hostName}.${config.networking.domain}" = {
+        "acme-order-renew-${helpers.hostCertificateName}" = {
           # Ensure ACME renewal starts after step-ca
           after = [ "step-ca.service" ];
           requires = [ "step-ca.service" ];

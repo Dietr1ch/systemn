@@ -1,5 +1,16 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainCertificate
+    ;
+in
+
 # https://wiki.nixos.org/wiki/Sonarr
 {
   services = {
@@ -20,8 +31,10 @@
               "sonarr.${config.networking.hostName}.local"
             ];
 
-          enableACME = config.security.acme.acceptTerms;
-          # forceSSL = true;
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
 
           locations = {
             "/" = {
@@ -47,6 +60,12 @@
       }; # ..services.nginx.virtualHosts
     }; # ..services.nginx
   }; # ..services
+
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "sonarr");
+    }; # ..security.acme
+  }; # ..security
 
   users = {
     users = {
@@ -76,14 +95,4 @@
       ];
     }; # ..networking.hosts
   }; # ..networking
-
-  systemd = {
-    services = {
-      # "acme-order-renew-sonarr.$HOSTNAME.$DOMAIN"
-      "acme-order-renew-sonarr.${config.networking.hostName}.${config.networking.domain}" = {
-        after = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-        requires = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
-    }; # ..systemd.services
-  }; # ..systemd
 }

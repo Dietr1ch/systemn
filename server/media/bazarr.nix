@@ -1,5 +1,16 @@
 { config, lib, ... }:
 
+let
+  certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
+  inherit (certificateHelpers)
+    hostCertificateName
+    hostCertificateWebroot
+    hostCertificateAddSSL
+    hostCertificateForceSSL
+    mkSubDomainCertificate
+    ;
+in
+
 {
   services = {
     # https://search.nixos.org/options?channel=unstable&query=services.bazarr
@@ -19,8 +30,10 @@
               "bazarr.${config.networking.hostName}.local"
             ];
 
-          enableACME = config.security.acme.acceptTerms;
-          # forceSSL = true;
+          useACMEHost = lib.mkIf config.security.acme.acceptTerms hostCertificateName;
+          acmeRoot = hostCertificateWebroot;
+          addSSL = hostCertificateAddSSL;
+          forceSSL = hostCertificateForceSSL;
 
           locations = {
             "/" = {
@@ -47,6 +60,12 @@
     }; # ..services.nginx
   }; # ..services
 
+  security = {
+    acme = {
+      certs = lib.mkIf config.security.acme.acceptTerms (mkSubDomainCertificate "bazarr");
+    }; # ..security.acme
+  }; # ..security
+
   users = {
     users = {
       "bazarr" = {
@@ -69,14 +88,4 @@
       ];
     }; # ..networking.hosts
   }; # ..networking
-
-  systemd = {
-    services = {
-      # "acme-order-renew-bazarr.$HOSTNAME.$DOMAIN"
-      "acme-order-renew-bazarr.${config.networking.hostName}.${config.networking.domain}" = {
-        after = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-        requires = lib.mkIf config.services.step-ca.enable [ "step-ca.service" ];
-      }; # ..systemd.services."acme-order-renew-$HOSTNAME.$DOMAIN"
-    }; # ..systemd.services
-  }; # ..systemd
 }
