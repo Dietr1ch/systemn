@@ -33,7 +33,12 @@ in
           HTTP_PORT = 9999;
           # SSH_PORT = lib.head config.services.openssh.ports;
 
-          ROOT_URL = "http://forgejo.${config.networking.hostName}.${config.networking.domain}";
+          ROOT_URL =
+            let
+              # Use HTTPS for the canonical URL when the vHost serves it.
+              scheme = if config.security.acme.acceptTerms then "https" else "http";
+            in
+            "${scheme}://forgejo.${config.networking.hostName}.${config.networking.domain}";
         };
         actions = {
           ENABLED = true;
