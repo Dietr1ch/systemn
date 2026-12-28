@@ -109,7 +109,7 @@ in
 
               # /etc/nginx/nginx.conf
               extraConfig = ''
-                # SystemN (~/Projects/systemn/server/forgejo.nix)
+                # SystemN (~/Projects/systemn/server/forge/forgejo/default.nix)
                 # -------
                 keepalive_timeout 300;
                 proxy_max_temp_file_size 0;
