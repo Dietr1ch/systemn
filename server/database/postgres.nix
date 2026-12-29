@@ -83,9 +83,8 @@
 
   environment = {
     systemPackages = with pkgs; [
+      # NOTE: More tools in ../../desktop/programming/databases.nix
       pgsql-tools
-      # BROKEN: prqlc
-      sql-formatter
     ]; # ..environment.systemPackages
   }; # ..environment
 }
