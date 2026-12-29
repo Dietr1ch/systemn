@@ -11,7 +11,7 @@
       sqls
       sqruff
       pgsql-tools
-      prqlc
+      # BROKEN: prqlc
       sql-formatter
 
       # Postgres
