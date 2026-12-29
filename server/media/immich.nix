@@ -128,6 +128,9 @@ in
 
         # https://www.freedesktop.org/software/systemd/man/systemd.service.html
         serviceConfig = {
+          Restart = lib.mkForce "always";
+          RestartSec = lib.mkForce "5";
+
           # Resource Control
           # ----------------
           # https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html#CPUQuota
@@ -145,6 +148,9 @@ in
 
         # https://www.freedesktop.org/software/systemd/man/systemd.service.html
         serviceConfig = {
+          Restart = lib.mkForce "always";
+          RestartSec = lib.mkForce "5";
+
           # Resource Control
           # ----------------
           # https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html#CPUWeight=weight
