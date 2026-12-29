@@ -12,7 +12,7 @@
       enable = true;
 
       enableMotdInSSHD = true;
-      refreshInterval = "*:0/5";
+      refreshInterval = "*:0/1";
 
       # https://github.com/rust-motd/rust-motd/blob/main/README.md#configuration
       # Output: /var/lib/rust-motd/motd
