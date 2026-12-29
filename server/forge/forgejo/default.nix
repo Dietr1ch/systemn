@@ -22,6 +22,7 @@ in
       enable = true;
 
       # https://forgejo.org/docs/latest/admin/config-cheat-sheet/
+      # /var/lib/forgejo/custom/conf/app.ini
       settings = {
         service = {
           DISABLE_REGISTRATION = true; # NOTE: Temporarily allow to setup first administrator account
@@ -39,6 +40,9 @@ in
               scheme = if config.security.acme.acceptTerms then "https" else "http";
             in
             "${scheme}://forgejo.${config.networking.hostName}.${config.networking.domain}";
+        };
+        "git.timeout" = {
+          MIGRATE = 12 * 60 * 60; # Wait up to 12 hours during initial pull
         };
         actions = {
           ENABLED = true;
