@@ -93,16 +93,19 @@ in
     opensnitch = {
       # https://github.com/evilsocket/opensnitch/wiki/Rules
       rules = builtins.mapAttrs mkList {
+        # Ollama pulls from its own registry and, for hf.co models, Hugging
+        # Face. Both redirect to CDN subdomains, so match the same hosts
+        # Ollama trusts for redirects.
         "0-ALLOW-ollama-index-HTTPS" = [
-          (match.user config.users.users.ollama.uid)
-          (match.bin "${pkgs.ollama}/bin/ollama")
-          (match.host "ollama.com")
+          # NOTE: Ollama's user is created without a fixed UID.
+          (match.bin "${config.services.ollama.package}/bin/ollama")
+          (match.host_regex "^(|.*\\.)(ollama\\.com|ollama\\.ai|hf\\.co|huggingface\\.co|cloudflarestorage\\.com)$")
           (match.port known.port.https)
         ];
         "0-ALLOW-ollama-ollama-LAN" = [
-          (match.bin "${pkgs.ollama}/bin/ollama")
+          (match.bin "${config.services.ollama.package}/bin/ollama")
           (match.net known.net.lan)
-          (match.port 11434)
+          (match.port config.services.ollama.port)
         ];
       }; # ..services.opensnitch.rules
     }; # ..services.opensnitch
