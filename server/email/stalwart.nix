@@ -22,6 +22,13 @@
 # certificate; without ACME the mail listeners fall back to Stalwart's
 # self-signed certificate.
 #
+# Mail users are Stalwart directory principals, not Unix users. There is no
+# public account registration; create accounts from WebAdmin. Anonymous OAuth
+# client registration is disabled explicitly.
+#
+# Prometheus scrapes the loopback HTTP listener directly. The metrics endpoint
+# is hidden from the public nginx virtual host.
+#
 # Add MX, SPF, DKIM, and DMARC records for each hosted domain, and set the PTR
 # for this host to `mail.${config.networking.hostName}.${config.networking.domain}`.
 # The Stalwart webadmin shows the generated DKIM keys and other DNS records.
@@ -108,6 +115,12 @@ in
           # The HTTP listener is only reachable through the reverse proxy.
           http.use-x-forwarded = true;
 
+          metrics.prometheus.enable = true;
+
+          # No public account registration is available in Stalwart; keep
+          # anonymous OAuth client registration closed as well.
+          oauth.client-registration.anonymous = false;
+
           authentication = {
             fallback-admin = {
               user = "admin";
@@ -138,6 +151,11 @@ in
           forceSSL = hostCertificateForceSSL;
 
           locations = {
+            # Prometheus scrapes the loopback listener directly.
+            "/metrics" = {
+              return = 404;
+            };
+
             "/" = {
               proxyPass = "http://127.0.0.1:${toString nginxProxyPort}";
               proxyWebsockets = true;
@@ -154,6 +172,20 @@ in
           };
         };
       };
+    };
+
+    prometheus = {
+      scrapeConfigs = [
+        {
+          job_name = "self-stalwart";
+          metrics_path = "/metrics/prometheus";
+          static_configs = [
+            {
+              targets = [ "127.0.0.1:${toString nginxProxyPort}" ];
+            }
+          ];
+        }
+      ];
     };
   };
 
