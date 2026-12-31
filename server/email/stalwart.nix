@@ -32,6 +32,10 @@
 # Add MX, SPF, DKIM, and DMARC records for each hosted domain, and set the PTR
 # for this host to `mail.${config.networking.hostName}.${config.networking.domain}`.
 # The Stalwart webadmin shows the generated DKIM keys and other DNS records.
+# For client autoconfiguration, point `autoconfig.DOMAIN` and
+# `autodiscover.DOMAIN` at this server for each domain in
+# `systemn.email.domains`; these names are added to the host certificate and
+# served by nginx.
 let
   certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
   inherit (certificateHelpers)
@@ -46,6 +50,12 @@ let
   mailHostName = "mail.${config.networking.hostName}.${config.networking.domain}";
   acmeEnabled = config.security.acme.acceptTerms;
 
+  mailDomains = config.systemn.email.domains;
+  discoveryHosts = lib.concatMap (domain: [
+    "autoconfig.${domain}"
+    "autodiscover.${domain}"
+  ]) mailDomains;
+
   httpPort = 2525;
   httpBind = "127.0.0.1:${toString httpPort}";
 
@@ -55,12 +65,39 @@ let
     lib.toList config.services.stalwart.settings.server.listener.http.bind
   );
 
+  proxyToStalwart = {
+    proxyPass = "http://${httpListenerAddress}";
+    recommendedProxySettings = true;
+  };
+
+  discoveryLocations = {
+    "/" = {
+      return = 404;
+    };
+    "= /mail/config-v1.1.xml" = proxyToStalwart;
+    "= /.well-known/autoconfig/mail/config-v1.1.xml" = proxyToStalwart;
+    "= /autodiscover/autodiscover.xml" = proxyToStalwart;
+    "= /Autodiscover/Autodiscover.xml" = proxyToStalwart;
+  };
+
+  mkDiscoveryVhost = _: {
+    useACMEHost = hostCertificateName;
+    acmeRoot = hostCertificateWebroot;
+    addSSL = hostCertificateAddSSL;
+    forceSSL = hostCertificateForceSSL;
+    locations = discoveryLocations;
+  };
+
   adminCredential = "admin_password";
   certificateCredential = "tls_certificate";
   privateKeyCredential = "tls_private_key";
 in
 
 {
+  imports = [
+    ./domains.nix
+  ];
+
   services = {
     stalwart = {
       enable = true;
@@ -136,38 +173,41 @@ in
     };
 
     nginx = {
-      virtualHosts = lib.mkIf acmeEnabled {
-        # mail.$HOSTNAME.$DOMAIN
-        ${mailHostName} = {
-          serverAliases = mkSubDomainAliases "mail";
+      virtualHosts = lib.mkIf acmeEnabled (
+        {
+          # mail.$HOSTNAME.$DOMAIN
+          ${mailHostName} = {
+            serverAliases = mkSubDomainAliases "mail";
 
-          useACMEHost = hostCertificateName;
-          acmeRoot = hostCertificateWebroot;
-          addSSL = hostCertificateAddSSL;
-          forceSSL = hostCertificateForceSSL;
+            useACMEHost = hostCertificateName;
+            acmeRoot = hostCertificateWebroot;
+            addSSL = hostCertificateAddSSL;
+            forceSSL = hostCertificateForceSSL;
 
-          locations = {
-            # Prometheus scrapes the loopback listener directly.
-            "/metrics" = {
-              return = 404;
-            };
+            locations = {
+              # Prometheus scrapes the loopback listener directly.
+              "/metrics" = {
+                return = 404;
+              };
 
-            "/" = {
-              proxyPass = "http://${httpListenerAddress}";
-              proxyWebsockets = true;
-              recommendedProxySettings = true;
-              extraConfig = ''
-                # SystemN (~/Projects/systemn/server/email/stalwart.nix)
-                # -------
-                client_max_body_size 100M;
-                proxy_read_timeout   600s;
-                proxy_send_timeout   600s;
-                send_timeout         600s;
-              '';
+              "/" = {
+                proxyPass = "http://${httpListenerAddress}";
+                proxyWebsockets = true;
+                recommendedProxySettings = true;
+                extraConfig = ''
+                  # SystemN (~/Projects/systemn/server/email/stalwart.nix)
+                  # -------
+                  client_max_body_size 100M;
+                  proxy_read_timeout   600s;
+                  proxy_send_timeout   600s;
+                  send_timeout         600s;
+                '';
+              };
             };
           };
-        };
-      };
+        }
+        // lib.genAttrs discoveryHosts mkDiscoveryVhost
+      );
     };
 
     prometheus = {
@@ -189,7 +229,7 @@ in
     acme = {
       certs = lib.mkIf acmeEnabled {
         ${hostCertificateName} = {
-          extraDomainNames = mkSubDomainNames "mail";
+          extraDomainNames = lib.unique (mkSubDomainNames "mail" ++ discoveryHosts);
           reloadServices = [ "stalwart.service" ];
         };
       };
@@ -217,7 +257,7 @@ in
     };
 
     hosts = {
-      "127.0.0.1" = mkSubDomainNames "mail";
+      "127.0.0.1" = lib.unique (mkSubDomainNames "mail" ++ discoveryHosts);
     };
   };
 
