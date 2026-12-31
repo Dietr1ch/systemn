@@ -16,8 +16,8 @@
 #
 # Stalwart's HTTP listener serves the webadmin, JMAP, and DAV endpoints. It is
 # bound to localhost and only published through nginx under
-# `https://stalwart.${config.networking.hostName}.${config.networking.domain}`
-# when ACME is enabled (see server/web.nix). Without ACME it remains local-only.
+# `https://mail.${config.networking.hostName}.${config.networking.domain}` when
+# ACME is enabled (see server/web.nix). Without ACME it remains local-only.
 # Import `certificate_renewal.nix` or `certificate_authority.nix` for the host
 # certificate; without ACME the mail listeners fall back to Stalwart's
 # self-signed certificate.
@@ -37,7 +37,6 @@ let
     ;
 
   mailHostName = "mail.${config.networking.hostName}.${config.networking.domain}";
-  webHostName = "stalwart.${config.networking.hostName}.${config.networking.domain}";
   acmeEnabled = config.security.acme.acceptTerms;
 
   httpPort = 2525;
@@ -129,9 +128,9 @@ in
 
     nginx = {
       virtualHosts = lib.mkIf acmeEnabled {
-        # stalwart.$HOSTNAME.$DOMAIN
-        ${webHostName} = {
-          serverAliases = mkSubDomainAliases "stalwart";
+        # mail.$HOSTNAME.$DOMAIN
+        ${mailHostName} = {
+          serverAliases = mkSubDomainAliases "mail";
 
           useACMEHost = hostCertificateName;
           acmeRoot = hostCertificateWebroot;
@@ -162,7 +161,7 @@ in
     acme = {
       certs = lib.mkIf acmeEnabled {
         ${hostCertificateName} = {
-          extraDomainNames = mkSubDomainNames "mail" ++ mkSubDomainNames "stalwart";
+          extraDomainNames = mkSubDomainNames "mail";
           reloadServices = [ "stalwart.service" ];
         };
       };
@@ -190,7 +189,7 @@ in
     };
 
     hosts = {
-      "127.0.0.1" = mkSubDomainNames "mail" ++ mkSubDomainNames "stalwart";
+      "127.0.0.1" = mkSubDomainNames "mail";
     };
   };
 
