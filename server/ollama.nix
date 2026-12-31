@@ -26,34 +26,30 @@ let
     thinking = [
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
-      "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL"
-      "qwen3.5:9b"
+      "mimo-v2.6:9b"
     ];
     tools = [
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
-      "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL"
+      "mimo-v2.6:9b"
       "qwen2.5-coder:3b"
       "qwen2.5-coder:7b"
-      "qwen2.5-coder:14b"
     ];
     completion = [
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
-      "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL"
+      "mimo-v2.6:9b"
       "qwen2.5-coder:3b"
       "qwen2.5-coder:7b"
-      "qwen2.5-coder:14b"
     ];
     vision = [
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
-      "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL"
+      "mimo-v2.6:9b"
     ];
     insert = [
       "qwen2.5-coder:3b"
       "qwen2.5-coder:7b"
-      "qwen2.5-coder:14b"
     ];
   };
 in
@@ -74,10 +70,9 @@ in
       loadModels = [
         "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL" # https://huggingface.co/unsloth/Qwen3.8-27B-GGUF?show_file_info=Qwen3.8-27B-UD-Q2_K_XL.gguf
         "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS" # https://hf.co/unsloth/Qwen3.8-27B-GGUF?show_file_info=Qwen3.8-27B-UD-IQ3_XXS.gguf
-        "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL" # https://huggingface.co/unsloth/Qwen3.8-27B-GGUF?show_file_info=Qwen3.8-27B-UD-Q3_K_XL.gguf
+        "mimo-v2.6:9b" # https://ollama.com/library/mimo-v2.6:9b
         "qwen2.5-coder:3b" # https://ollama.com/library/qwen2.5-coder:3b
         "qwen2.5-coder:7b" # https://ollama.com/library/qwen2.5-coder:7b
-        "qwen2.5-coder:14b" # https://ollama.com/library/qwen2.5-coder:14b
       ];
 
       # NOTE: Check ~ollama serve --help~
@@ -119,7 +114,7 @@ in
     pay-respects = {
       aiIntegration = {
         locale = "en-AU";
-        model = "qwen2.5-coder:14b";
+        model = "qwen2.5-coder:7b";
         url = "http://127.0.0.1:${toString config.services.ollama.port}/v1/chat/completions";
       };
     };
