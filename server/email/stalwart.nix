@@ -14,7 +14,7 @@ let
   mailHostName = "mail.${config.networking.hostName}.${config.networking.domain}";
   acmeEnabled = config.security.acme.acceptTerms;
 
-  httpPort = 1993;
+  httpPort = 2525;
   httpBind = "127.0.0.1:${toString httpPort}";
 
   # Follow overrides of the Stalwart HTTP listener instead of repeating its
