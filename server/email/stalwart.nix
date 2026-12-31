@@ -14,12 +14,28 @@ let
   mailHostName = "mail.${config.networking.hostName}.${config.networking.domain}";
   acmeEnabled = config.security.acme.acceptTerms;
 
+  httpPort = 1993;
+  httpBind = "127.0.0.1:${toString httpPort}";
+
+  # Follow overrides of the Stalwart HTTP listener instead of repeating its
+  # port in the nginx proxy configuration.
+  nginxProxyPort = lib.toInt (
+    lib.last (
+      lib.splitString ":" (
+        lib.head (lib.toList config.services.stalwart.settings.server.listener.http.bind)
+      )
+    )
+  );
+
   adminCredential = "admin_password";
   certificateCredential = "tls_certificate";
   privateKeyCredential = "tls_private_key";
 in
 
 # https://stalw.art/docs/
+#
+# The host configuration must set `services.stalwart.stateVersion` to the NixOS
+# release in which Stalwart was first enabled.
 #
 # Before the first start, provision the fallback administrator password:
 #
@@ -43,10 +59,6 @@ in
   services = {
     stalwart = {
       enable = true;
-
-      # Stalwart's NixOS module changed its data paths and tracer defaults in
-      # NixOS 26.05. This is a new deployment, so use the current layout.
-      stateVersion = lib.mkDefault "26.05";
 
       credentials = {
         ${adminCredential} = lib.mkDefault "/run/keys/stalwart/admin.pwd";
@@ -85,7 +97,7 @@ in
                 tls.implicit = true;
               };
               http = {
-                bind = [ "127.0.0.1:8080" ];
+                bind = [ httpBind ];
                 protocol = "http";
               };
             };
@@ -125,7 +137,7 @@ in
 
           locations = {
             "/" = {
-              proxyPass = "http://127.0.0.1:8080";
+              proxyPass = "http://127.0.0.1:${toString nginxProxyPort}";
               proxyWebsockets = true;
               recommendedProxySettings = true;
               extraConfig = ''
