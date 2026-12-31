@@ -104,6 +104,7 @@
           desktop-media-music-tagging = import ./desktop/media/music/tagging.nix;
           desktop-programming = import ./desktop/programming;
           desktop-programming-android = import ./desktop/programming/android.nix;
+          desktop-programming-blood = import ./desktop/programming/blood.nix;
           desktop-programming-c = import ./desktop/programming/c.nix;
           desktop-programming-config = import ./desktop/programming/config;
           desktop-programming-cpp = import ./desktop/programming/cpp.nix;
