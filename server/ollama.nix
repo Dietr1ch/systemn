@@ -24,11 +24,13 @@ let
     # #+end_src
 
     thinking = [
+      "jetelain/Qwen4-35B-A3B:q4"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
       "mimo-v2.6:9b"
     ];
     tools = [
+      "jetelain/Qwen4-35B-A3B:q4"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
       "mimo-v2.6:9b"
@@ -36,6 +38,7 @@ let
       "qwen2.5-coder:7b"
     ];
     completion = [
+      "jetelain/Qwen4-35B-A3B:q4"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
       "mimo-v2.6:9b"
@@ -43,6 +46,7 @@ let
       "qwen2.5-coder:7b"
     ];
     vision = [
+      "jetelain/Qwen4-35B-A3B:q4"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL"
       "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS"
       "mimo-v2.6:9b"
@@ -68,6 +72,10 @@ in
       # Models: https://ollama.com/library
       syncModels = lib.mkDefault true; # Cleanup models not in loadModels
       loadModels = [
+        # Qwen4-35B-A3B is a ~3B-active MoE. Unsloth's UD-Q4_K_XL is
+        # sharded and Ollama cannot pull sharded GGUF from Hugging Face, so
+        # use this repack with the same quant, MTP draft, and vision projector.
+        "jetelain/Qwen4-35B-A3B:q4" # https://ollama.com/jetelain/Qwen4-35B-A3B:q4
         "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q2_K_XL" # https://huggingface.co/unsloth/Qwen3.8-27B-GGUF?show_file_info=Qwen3.8-27B-UD-Q2_K_XL.gguf
         "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS" # https://hf.co/unsloth/Qwen3.8-27B-GGUF?show_file_info=Qwen3.8-27B-UD-IQ3_XXS.gguf
         "mimo-v2.6:9b" # https://ollama.com/library/mimo-v2.6:9b
@@ -79,9 +87,12 @@ in
       environmentVariables = {
         "OLLAMA_KEEP_ALIVE" = lib.mkDefault "5m"; # The duration that models stay loaded in memory (default "5m")
 
-        # Default context length of 4kB is too small for many tasks
+        # Default context length of 4kB is too small for many tasks, but a
+        # 256k default pushes a 16 GB card into CPU offload (measured ~6x
+        # slower for the 27B Qwen3.8 quants). Clients that need more context
+        # can request it per call.
         # - https://docs.ollama.com/context-length
-        "OLLAMA_CONTEXT_LENGTH" = lib.mkDefault (toString (256 * 1024));
+        "OLLAMA_CONTEXT_LENGTH" = lib.mkDefault (toString (32 * 1024));
       };
     }; # ..services.ollama
 
