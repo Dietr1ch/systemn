@@ -1,5 +1,28 @@
 { config, lib, ... }:
 
+# https://stalw.art/docs/
+#
+# The host configuration must set `services.stalwart.stateVersion` to the NixOS
+# release in which Stalwart was first enabled.
+#
+# Before the first start, provision the fallback administrator password:
+#
+#     install -d -m 700 /run/keys/stalwart
+#     printf %s 'change-me' > /run/keys/stalwart/admin.pwd
+#     chmod 600 /run/keys/stalwart/admin.pwd
+#
+# The password is used verbatim, so do not add a trailing newline. Override
+# `services.stalwart.credentials.admin_password` to use a different path.
+#
+# Nginx serves the webadmin and JMAP endpoint at
+# `https://mail.${config.networking.hostName}.${config.networking.domain}` (see
+# server/web.nix). Import `certificate_renewal.nix` or
+# `certificate_authority.nix` for the host certificate; without ACME the mail
+# listeners fall back to Stalwart's self-signed certificate.
+#
+# Add MX, SPF, DKIM, and DMARC records for each hosted domain, and set the PTR
+# for this host to `mail.${config.networking.hostName}.${config.networking.domain}`.
+# The Stalwart webadmin shows the generated DKIM keys and other DNS records.
 let
   certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
   inherit (certificateHelpers)
@@ -32,29 +55,6 @@ let
   privateKeyCredential = "tls_private_key";
 in
 
-# https://stalw.art/docs/
-#
-# The host configuration must set `services.stalwart.stateVersion` to the NixOS
-# release in which Stalwart was first enabled.
-#
-# Before the first start, provision the fallback administrator password:
-#
-#     install -d -m 700 /run/keys/stalwart
-#     printf %s 'change-me' > /run/keys/stalwart/admin.pwd
-#     chmod 600 /run/keys/stalwart/admin.pwd
-#
-# The password is used verbatim, so do not add a trailing newline. Override
-# `services.stalwart.credentials.admin_password` to use a different path.
-#
-# Nginx serves the webadmin and JMAP endpoint at
-# `https://mail.${config.networking.hostName}.${config.networking.domain}` (see
-# server/web.nix). Import `certificate_renewal.nix` or
-# `certificate_authority.nix` for the host certificate; without ACME the mail
-# listeners fall back to Stalwart's self-signed certificate.
-#
-# Add MX, SPF, DKIM, and DMARC records for each hosted domain, and set the PTR
-# for this host to `mail.${config.networking.hostName}.${config.networking.domain}`.
-# The Stalwart webadmin shows the generated DKIM keys and other DNS records.
 {
   services = {
     stalwart = {
