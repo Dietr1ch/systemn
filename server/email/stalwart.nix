@@ -36,6 +36,8 @@
 # `autodiscover.DOMAIN` at this server for each domain in
 # `systemn.email.domains`; these names are added to the host certificate and
 # served by nginx.
+# For JMAP autodiscovery, publish a `_jmap._tcp.DOMAIN` SRV record pointing at
+# port 443 of `mail.${config.networking.hostName}.${config.networking.domain}`.
 let
   certificateHelpers = import ../crypto/certificate_helpers.nix { inherit config lib; };
   inherit (certificateHelpers)
@@ -146,7 +148,12 @@ in
           };
 
           # The HTTP listener is only reachable through the reverse proxy.
-          http.use-x-forwarded = true;
+          # Stalwart treats `http.url` as an expression, so the literal URL is
+          # wrapped in single quotes.
+          http = {
+            use-x-forwarded = true;
+            url = "'https://${mailHostName}'";
+          };
 
           metrics.prometheus.enable = true;
 
