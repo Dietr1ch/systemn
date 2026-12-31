@@ -149,6 +149,8 @@
           server-crypto-certificate_authority = import ./server/crypto/certificate_authority.nix;
           server-crypto-certificate_renewal = import ./server/crypto/certificate_renewal.nix;
           server-database-postgres = import ./server/database/postgres.nix;
+          server-email = import ./server/email;
+          server-email-stalwart = import ./server/email/stalwart.nix;
           server-file_sharing-ipfs = import ./server/file_sharing/ipfs.nix;
           server-file_sharing-nfs = import ./server/file_sharing/nfs.nix;
           server-file_sharing-samba = import ./server/file_sharing/samba.nix;
