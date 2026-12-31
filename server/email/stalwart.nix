@@ -14,11 +14,13 @@
 # The password is used verbatim, so do not add a trailing newline. Override
 # `services.stalwart.credentials.admin_password` to use a different path.
 #
-# Nginx serves the webadmin and JMAP endpoint at
-# `https://mail.${config.networking.hostName}.${config.networking.domain}` (see
-# server/web.nix). Import `certificate_renewal.nix` or
-# `certificate_authority.nix` for the host certificate; without ACME the mail
-# listeners fall back to Stalwart's self-signed certificate.
+# Stalwart's HTTP listener serves the webadmin, JMAP, and DAV endpoints. It is
+# bound to localhost and only published through nginx under
+# `https://stalwart.${config.networking.hostName}.${config.networking.domain}`
+# when ACME is enabled (see server/web.nix). Without ACME it remains local-only.
+# Import `certificate_renewal.nix` or `certificate_authority.nix` for the host
+# certificate; without ACME the mail listeners fall back to Stalwart's
+# self-signed certificate.
 #
 # Add MX, SPF, DKIM, and DMARC records for each hosted domain, and set the PTR
 # for this host to `mail.${config.networking.hostName}.${config.networking.domain}`.
@@ -35,6 +37,7 @@ let
     ;
 
   mailHostName = "mail.${config.networking.hostName}.${config.networking.domain}";
+  webHostName = "stalwart.${config.networking.hostName}.${config.networking.domain}";
   acmeEnabled = config.security.acme.acceptTerms;
 
   httpPort = 2525;
@@ -125,12 +128,12 @@ in
     };
 
     nginx = {
-      virtualHosts = {
-        # mail.$HOSTNAME.$DOMAIN
-        ${mailHostName} = {
-          serverAliases = mkSubDomainAliases "mail";
+      virtualHosts = lib.mkIf acmeEnabled {
+        # stalwart.$HOSTNAME.$DOMAIN
+        ${webHostName} = {
+          serverAliases = mkSubDomainAliases "stalwart";
 
-          useACMEHost = lib.mkIf acmeEnabled hostCertificateName;
+          useACMEHost = hostCertificateName;
           acmeRoot = hostCertificateWebroot;
           addSSL = hostCertificateAddSSL;
           forceSSL = hostCertificateForceSSL;
@@ -159,7 +162,7 @@ in
     acme = {
       certs = lib.mkIf acmeEnabled {
         ${hostCertificateName} = {
-          extraDomainNames = mkSubDomainNames "mail";
+          extraDomainNames = mkSubDomainNames "mail" ++ mkSubDomainNames "stalwart";
           reloadServices = [ "stalwart.service" ];
         };
       };
@@ -187,7 +190,7 @@ in
     };
 
     hosts = {
-      "127.0.0.1" = mkSubDomainNames "mail";
+      "127.0.0.1" = mkSubDomainNames "mail" ++ mkSubDomainNames "stalwart";
     };
   };
 
