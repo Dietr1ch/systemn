@@ -49,14 +49,10 @@ let
   httpPort = 2525;
   httpBind = "127.0.0.1:${toString httpPort}";
 
-  # Follow overrides of the Stalwart HTTP listener instead of repeating its
-  # port in the nginx proxy configuration.
-  nginxProxyPort = lib.toInt (
-    lib.last (
-      lib.splitString ":" (
-        lib.head (lib.toList config.services.stalwart.settings.server.listener.http.bind)
-      )
-    )
+  # Both nginx and Prometheus talk directly to Stalwart's HTTP listener. Follow
+  # overrides of the listener instead of repeating its address.
+  httpListenerAddress = lib.head (
+    lib.toList config.services.stalwart.settings.server.listener.http.bind
   );
 
   adminCredential = "admin_password";
@@ -157,7 +153,7 @@ in
             };
 
             "/" = {
-              proxyPass = "http://127.0.0.1:${toString nginxProxyPort}";
+              proxyPass = "http://${httpListenerAddress}";
               proxyWebsockets = true;
               recommendedProxySettings = true;
               extraConfig = ''
@@ -181,7 +177,7 @@ in
           metrics_path = "/metrics/prometheus";
           static_configs = [
             {
-              targets = [ "127.0.0.1:${toString nginxProxyPort}" ];
+              targets = [ httpListenerAddress ];
             }
           ];
         }
